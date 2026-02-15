@@ -1,0 +1,2434 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="neon">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>GreatJon World Beater</title>
+
+<style>
+  :root{
+    --bg:#0f1115;
+    --card:#1c1f26;
+    --muted:#9aa4b2;
+    --accent:#00ff88;
+    --accent2:#7aa7ff;
+    --warn:#ffb020;
+    --danger:#ff4d4d; /* negative indicators */
+    --line:#2a2f3a;
+    --text:#ffffff;
+    --subtext:#dfe6f1;
+    --btn:#2b3140;
+    --btnBorder:#2a2f3a;
+    --btnPrimaryBg:#1e3b2f;
+    --btnPrimaryBorder:#295a45;
+  }
+
+  /* Themes */
+  html[data-theme="neon"]{
+    --bg:#0f1115; --card:#1c1f26; --muted:#9aa4b2;
+    --accent:#00ff88; --accent2:#7aa7ff;
+    --warn:#ffb020; --danger:#ff4d4d;
+    --line:#2a2f3a; --text:#ffffff; --subtext:#dfe6f1;
+    --btn:#2b3140; --btnBorder:#2a2f3a;
+    --btnPrimaryBg:#1e3b2f; --btnPrimaryBorder:#295a45;
+  }
+  /* Updated: White + Green (replaces red/white) */
+  html[data-theme="whitegreen"]{
+    --bg:#ffffff; --card:#f6f7fb; --muted:#5b6677;
+    --accent:#16a34a; --accent2:#0ea5e9;     /* green + sky blue */
+    --warn:#f59e0b; --danger:#dc2626;        /* red only for negative */
+    --line:#e5e7eb; --text:#111827; --subtext:#111827;
+    --btn:#ffffff; --btnBorder:#d1d5db;
+    --btnPrimaryBg:#16a34a; --btnPrimaryBorder:#15803d;
+  }
+  html[data-theme="blueorange"]{
+    --bg:#0b1220; --card:#101a2f; --muted:#a9b4c6;
+    --accent:#ff7a18; --accent2:#3aa0ff;
+    --warn:#ffd166; --danger:#ff4d4d;
+    --line:#1f2a44; --text:#ffffff; --subtext:#dfe6f1;
+    --btn:#152043; --btnBorder:#1f2a44;
+    --btnPrimaryBg:#2a2f52; --btnPrimaryBorder:#3a437a;
+  }
+  html[data-theme="blackgold"]{
+    --bg:#0b0b0f; --card:#14141b; --muted:#b7b1a6;
+    --accent:#d4af37; --accent2:#7aa7ff;
+    --warn:#ffb020; --danger:#ff4d4d;
+    --line:#242433; --text:#ffffff; --subtext:#efece7;
+    --btn:#1b1b25; --btnBorder:#242433;
+    --btnPrimaryBg:#2b2514; --btnPrimaryBorder:#4c3f1b;
+  }
+
+  body{ margin:0; font-family: Arial, system-ui, -apple-system, Segoe UI, Roboto; background:var(--bg); color:var(--text); }
+  .wrap{ max-width: 1080px; margin: 0 auto; padding: 18px; }
+  h1{ margin: 6px 0 8px; color: var(--accent); font-size: 26px; }
+  h2{ font-size:18px; margin: 10px 0 8px; color:var(--subtext); }
+  .muted{ color: var(--muted); font-size: 13px; }
+  .panel{ background:var(--card); border:1px solid var(--line); border-radius: 12px; padding: 12px; }
+  .row{ display:flex; align-items:center; justify-content:space-between; gap: 10px; flex-wrap:wrap; }
+  .kpi{ font-size: 18px; }
+  .grid2{ display:grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .grid3{ display:grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+  .progress{ height: 18px; background:#3333; border-radius: 999px; overflow:hidden; margin-top:8px; border:1px solid var(--line); }
+  .bar{ height:100%; background:var(--accent); width:0%; transition: width .2s; }
+
+  .tabs{ display:flex; gap:8px; flex-wrap:wrap; margin: 10px 0 12px; }
+  .tabbtn{
+    background:var(--btn);
+    color:var(--text);
+    border:1px solid var(--btnBorder);
+    border-radius: 999px;
+    padding:8px 12px;
+    cursor:pointer;
+  }
+  .tabbtn.active{
+    background: color-mix(in srgb, var(--accent) 12%, var(--btn));
+    border-color: color-mix(in srgb, var(--accent) 30%, var(--btnBorder));
+  }
+
+  .list{ display:flex; flex-direction:column; gap: 10px; margin-top:12px; }
+  .task{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding: 12px;
+    display:flex;
+    flex-direction:column;
+    gap: 8px;
+    position: relative;
+    overflow:hidden;
+  }
+  .task::before{
+    content:"";
+    position:absolute;
+    left:0; top:0; bottom:0;
+    width:6px;
+    background: color-mix(in srgb, var(--muted) 40%, transparent);
+  }
+  .taskHeader{ display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+  .taskTitle{ font-weight:700; }
+  .taskMeta{ display:flex; gap:10px; flex-wrap:wrap; color:var(--muted); font-size: 13px; }
+
+  .pill{
+    padding: 2px 8px;
+    border-radius: 999px;
+    border:1px solid var(--line);
+    font-size:12px;
+    color:var(--muted);
+    background: color-mix(in srgb, var(--bg) 70%, transparent);
+  }
+  .pill.good{ color: color-mix(in srgb, var(--accent) 70%, var(--text)); border-color: color-mix(in srgb, var(--accent) 40%, var(--line)); }
+  .pill.warn{ color: color-mix(in srgb, var(--warn) 70%, var(--text)); border-color: color-mix(in srgb, var(--warn) 35%, var(--line)); }
+  .pill.bad{  color: color-mix(in srgb, var(--danger) 70%, var(--text)); border-color: color-mix(in srgb, var(--danger) 35%, var(--line)); }
+  .pill.gray{ color: var(--subtext); border-color: color-mix(in srgb, var(--muted) 40%, var(--line)); }
+
+  button{
+    background:var(--btn);
+    color:var(--text);
+    border:1px solid var(--btnBorder);
+    border-radius: 10px;
+    padding:8px 10px;
+    cursor:pointer;
+  }
+  button:hover{ opacity:.92; }
+  button.primary{ background: var(--btnPrimaryBg); border-color:var(--btnPrimaryBorder); }
+  button.danger{ background: color-mix(in srgb, var(--danger) 12%, var(--btn)); border-color: color-mix(in srgb, var(--danger) 45%, var(--btnBorder)); color: var(--text); }
+  button.ghost{ background:transparent; }
+
+  .completed{ opacity: .55; filter: grayscale(30%); }
+  .completed .taskTitle{ text-decoration: line-through; }
+  .late{ border-color: color-mix(in srgb, var(--warn) 50%, var(--line)); box-shadow: 0 0 0 1px color-mix(in srgb, var(--warn) 18%, transparent) inset; }
+  .verylate{ border-color: color-mix(in srgb, var(--danger) 50%, var(--line)); box-shadow: 0 0 0 1px color-mix(in srgb, var(--danger) 18%, transparent) inset; }
+  .activeOutline{ outline: 2px solid color-mix(in srgb, var(--accent) 25%, transparent); }
+
+  textarea{
+    width:100%;
+    margin-top:10px;
+    background: color-mix(in srgb, var(--bg) 70%, #000);
+    color:var(--text);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:10px;
+  }
+
+  .cardMini{ background: color-mix(in srgb, var(--card) 85%, var(--bg)); border:1px solid var(--line); border-radius: 12px; padding: 10px; }
+  canvas{ width:100%; height:260px; background: color-mix(in srgb, var(--bg) 70%, #000); border:1px solid var(--line); border-radius: 12px; }
+
+  select, input{
+    background: color-mix(in srgb, var(--bg) 70%, #000);
+    color:var(--text);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:8px;
+  }
+
+  /* TV GUIDE */
+  .tvWrap{
+    margin-top:10px;
+    background: color-mix(in srgb, var(--bg) 70%, #000);
+    border:1px solid var(--line);
+    border-radius: 12px;
+    padding: 10px;
+  }
+  .tvHeader{ display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; align-items:center; }
+  .tvTitle{ font-weight:700; }
+  .tvRange{ color:var(--muted); font-size:12px; }
+  .tvTimeline{
+    position:relative;
+    margin-top:10px;
+    height: 78px;
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--card) 55%, var(--bg));
+    border:1px solid var(--line);
+    overflow:hidden;
+  }
+  .tvGrid{ position:absolute; inset:0; pointer-events:none; opacity:.9; }
+  .tvTick{ position:absolute; top:0; bottom:0; width:1px; background: color-mix(in srgb, var(--line) 75%, transparent); }
+  .tvTickLabel{
+    position:absolute; top:6px; transform: translateX(-50%);
+    font-size:11px; color:var(--muted);
+    background: color-mix(in srgb, var(--bg) 70%, transparent);
+    padding: 1px 6px; border-radius:999px;
+    border:1px solid color-mix(in srgb, var(--line) 70%, transparent);
+  }
+  .tvBlocks{ position:absolute; left:0; right:0; bottom:8px; top:28px; }
+  .tvBlock{
+    position:absolute; top: 0; height: 40px;
+    border-radius: 10px; border:1px solid var(--line);
+    padding: 6px 8px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis;
+    font-size:12px; color: var(--subtext);
+    background: color-mix(in srgb, var(--accent2) 10%, var(--card));
+  }
+  .tvBlock.small{ font-size:11px; padding:6px 6px; }
+  .tvBlock.done{ opacity:.55; filter: grayscale(25%); text-decoration: line-through; }
+  .tvBlock.now{
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 18%, transparent) inset;
+    border-color: color-mix(in srgb, var(--accent) 35%, var(--line));
+  }
+  .tvNowLine{ position:absolute; top:0; bottom:0; width:2px; background:#000; opacity:.85; }
+  .tvNowDot{ position:absolute; top: 10px; width:10px; height:10px; border-radius:50%; background:#000; transform: translateX(-4px); }
+  .tvLegend{ margin-top:8px; display:flex; gap:8px; flex-wrap:wrap; font-size:12px; color:var(--muted); }
+
+  /* CALENDAR */
+  .calHeader{ display:flex; gap:10px; align-items:center; justify-content:space-between; flex-wrap:wrap; }
+  .calGrid{
+    margin-top:10px;
+    display:grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 8px;
+  }
+  .calDow{ font-size:12px; color:var(--muted); text-align:center; }
+  .calCell{
+    min-height: 92px;
+    background: color-mix(in srgb, var(--card) 85%, var(--bg));
+    border:1px solid var(--line);
+    border-radius: 12px;
+    padding: 8px;
+    display:flex;
+    flex-direction:column;
+    gap: 6px;
+    cursor:pointer;
+  }
+  .calCell:hover{ outline: 2px solid color-mix(in srgb, var(--accent) 20%, transparent); }
+  .calCell.mutedCell{ opacity: .55; }
+  .calDateRow{ display:flex; justify-content:space-between; gap:8px; align-items:center; }
+  .calDate{ font-weight:700; font-size:12px; }
+  .calBadges{ display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end; }
+  .calTiny{
+    font-size:11px;
+    border:1px solid var(--line);
+    border-radius: 999px;
+    padding: 1px 6px;
+    color: var(--muted);
+    background: color-mix(in srgb, var(--bg) 70%, transparent);
+  }
+
+  /* Photos */
+  .photoGrid{
+    margin-top:10px;
+    display:grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .photoCard{
+    background: color-mix(in srgb, var(--card) 85%, var(--bg));
+    border:1px solid var(--line);
+    border-radius: 12px;
+    padding: 10px;
+  }
+  .photoCard img{
+    width:100%;
+    border-radius: 10px;
+    border:1px solid var(--line);
+    display:block;
+  }
+  .photoMeta{ margin-top:8px; font-size:12px; color:var(--muted); display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+  .slideshow{
+    display:flex; flex-direction:column; gap:10px;
+  }
+  .slideStage{
+    background: color-mix(in srgb, var(--bg) 70%, #000);
+    border:1px solid var(--line);
+    border-radius: 12px;
+    padding: 10px;
+  }
+  .slideStage img{ width:100%; border-radius: 10px; border:1px solid var(--line); display:block; }
+
+  @media (max-width: 920px){
+    .grid2 { grid-template-columns: 1fr; }
+    .grid3 { grid-template-columns: 1fr; }
+    .photoGrid{ grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+
+<body>
+<div class="wrap">
+  <div class="row" style="align-items:flex-start;">
+    <div>
+      <h1>GreatJon World Beater</h1>
+      <div class="muted" id="subtitle"></div>
+      <div id="gymPhotoReminder" class="muted" style="margin-top:6px;"></div>
+    </div>
+
+    <div class="panel" style="padding:10px; min-width: 260px;">
+      <div class="muted" style="margin-bottom:6px;">Theme</div>
+      <select id="themeSelect" style="width:100%;">
+        <option value="neon">Neon (green/black)</option>
+        <option value="whitegreen">White / Green</option>
+        <option value="blueorange">Blue / Orange</option>
+        <option value="blackgold">Black / Gold</option>
+      </select>
+      <div class="muted" style="margin-top:8px;">Saved on this device.</div>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tabbtn active" data-tab="dashboard">Dashboard</button>
+    <button class="tabbtn" data-tab="calendar">Calendar</button>
+    <button class="tabbtn" data-tab="schedule">Schedule</button>
+    <button class="tabbtn" data-tab="countdown">Countdown</button>
+    <button class="tabbtn" data-tab="photos">Gym Photos</button>
+    <button class="tabbtn" data-tab="notes">Notes</button>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div id="tab-dashboard" class="tab">
+    <div class="grid2">
+      <div class="panel">
+        <div class="row">
+          <div class="kpi">Daily: <b><span id="dailyPts">0</span></b> pts • <span class="muted"><span id="dailyMin">0</span></span> min</div>
+          <div class="pill" id="todayTag">Today</div>
+        </div>
+        <div class="muted">Week 0.5/Transition baseline (Feb 15–Feb 21). Week 1+ rigid schedule starts Feb 22. Calendar previews all weeks through June 1.</div>
+      </div>
+
+      <div class="panel">
+        <div class="row">
+          <div class="kpi">Weekly: <b><span id="weeklyPts">0</span></b> / <b><span id="weeklyTarget">100</span></b> pts • <span class="muted"><span id="weeklyMin">0</span> min</span></div>
+          <div class="pill good" id="weekRange"></div>
+        </div>
+        <div class="progress"><div class="bar" id="weeklyBar"></div></div>
+        <div class="row" style="margin-top:10px;">
+          <div class="muted">“Queue Missed” schedules makeups into next free gaps.</div>
+          <div class="row" style="gap:8px;">
+            <button class="ghost" id="toggleHideDoneBtn">Hide done: OFF</button>
+            <button class="ghost" id="toggleSortBtn">Sort: Time</button>
+            <button class="danger" onclick="manualResetWeek()">Manual Reset</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid2" style="margin-top:12px;">
+      <div class="panel">
+        <div class="row">
+          <div><b>Blocks</b> <span class="muted">(Start/Stop logs time)</span></div>
+          <div class="row">
+            <span class="muted">View day:</span>
+            <select id="viewDaySelect"></select>
+          </div>
+        </div>
+
+        <!-- LIVE DAY TRACKER -->
+        <div class="tvWrap">
+          <div class="tvHeader">
+            <div>
+              <div class="tvTitle">Live Day Tracker</div>
+              <div class="tvRange" id="tvRangeText"></div>
+            </div>
+            <div class="pill" id="tvPill">TV Guide</div>
+          </div>
+          <div class="tvTimeline" id="tvTimeline">
+            <div class="tvGrid" id="tvGrid"></div>
+            <div class="tvBlocks" id="tvBlocks"></div>
+            <div class="tvNowLine" id="tvNowLine" style="display:none;"></div>
+            <div class="tvNowDot" id="tvNowDot" style="display:none;"></div>
+          </div>
+          <div class="tvLegend">
+            <span class="pill good">Now highlight</span>
+            <span class="pill gray">Done faded</span>
+            <span class="pill">Colors by category</span>
+          </div>
+        </div>
+
+        <div class="list" id="tasksList"></div>
+      </div>
+
+      <div class="panel">
+        <div class="row">
+          <div>
+            <b>Progress Graph</b>
+            <div class="muted">Weekly points & minutes over time.</div>
+          </div>
+        </div>
+        <div style="margin-top:10px;">
+          <canvas id="progressChart" width="900" height="260"></canvas>
+        </div>
+
+        <div style="margin-top:12px;">
+          <div class="row">
+            <div class="kpi">Δ Points: <b><span id="deltaPts">—</span></b></div>
+            <div class="kpi">Δ Minutes: <b><span id="deltaMin">—</span></b></div>
+          </div>
+          <div class="muted" style="margin-top:10px;">
+            Under-work rule: if Stop under 70% expected time, points drop to 70%.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CALENDAR -->
+  <div id="tab-calendar" class="tab" style="display:none;">
+    <div class="panel">
+      <div class="calHeader">
+        <div>
+          <b>Calendar View</b>
+          <div class="muted">Switch Week/Month. Preview schedule from Feb 15 → Jun 1, 2026. (Future weeks show planned blocks only.)</div>
+        </div>
+        <div class="row" style="gap:8px;">
+          <select id="calMode">
+            <option value="week">Week</option>
+            <option value="month">Month</option>
+          </select>
+          <button onclick="calPrev()">◀</button>
+          <button onclick="calToday()">Today</button>
+          <button onclick="calNext()">▶</button>
+        </div>
+      </div>
+
+      <div class="row" style="margin-top:10px;">
+        <div class="pill good" id="calRangePill"></div>
+        <div class="muted">Click a day to see its full timeline + blocks.</div>
+      </div>
+
+      <div id="calBody" style="margin-top:10px;"></div>
+
+      <div class="panel" style="margin-top:12px;">
+        <div class="row">
+          <div><b>Selected Day</b> <span class="muted" id="calSelectedLabel"></span></div>
+          <div class="row" style="gap:8px;">
+            <button class="ghost" onclick="jumpSelectedToDashboard()">Open in Dashboard Day View</button>
+          </div>
+        </div>
+        <div class="list" id="calDayList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCHEDULE -->
+  <div id="tab-schedule" class="tab" style="display:none;">
+    <div class="panel">
+      <div class="row">
+        <div>
+          <b>Your weekly structure</b>
+          <div class="muted" id="scheduleSummary"></div>
+        </div>
+        <div class="pill good" id="phasePill">Phase</div>
+      </div>
+
+      <div style="margin-top:12px;">
+        <h2>All scheduled blocks (this week, by day)</h2>
+        <div class="muted">Shows active week blocks + makeups + prep (if any).</div>
+        <div class="grid2" style="margin-top:10px;" id="scheduleByDay"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- COUNTDOWN -->
+  <div id="tab-countdown" class="tab" style="display:none;">
+    <div class="panel">
+      <div class="row">
+        <div>
+          <b>Countdown + Auto-Prep</b>
+          <div class="muted">Auto-schedules PREP blocks into lowest-load windows (current week only). Meetings/Fun are tracked but don’t create PREP.</div>
+        </div>
+        <div class="pill" id="countdownPill">Events</div>
+      </div>
+
+      <div class="grid2" style="margin-top:12px;">
+        <div class="cardMini">
+          <b>Add event</b>
+          <div class="muted">Assignment = 3 hrs total. Midterm = 1 hr/day × 5 days. Quiz = 90 min. Meeting/Fun = tracked only.</div>
+
+          <div style="margin-top:10px; display:flex; flex-direction:column; gap:8px;">
+            <input id="evName" placeholder="Event name (e.g., Neuro Quiz #4)" />
+            <select id="evType">
+              <option value="assignment">Assignment (3 hrs total)</option>
+              <option value="midterm">Midterm (1 hr/day × 5 days)</option>
+              <option value="quiz">Quiz (90 min default)</option>
+              <option value="meeting">Meeting (tracked only)</option>
+              <option value="fun">Fun with friends (tracked only)</option>
+            </select>
+            <input id="evDue" type="datetime-local" />
+            <button class="primary" onclick="addEventFromUI()">Add + auto-schedule</button>
+            <button class="ghost" onclick="reschedulePrepBlocks(); renderAll();">Rebuild prep blocks</button>
+          </div>
+        </div>
+
+        <div class="cardMini">
+          <b>Upcoming</b>
+          <div class="muted">Countdown is live. Past-due events auto-drop.</div>
+          <div id="eventsList" style="margin-top:10px; display:flex; flex-direction:column; gap:10px;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PHOTOS -->
+  <div id="tab-photos" class="tab" style="display:none;">
+    <div class="panel">
+      <div class="row">
+        <div>
+          <b>Gym Progress Photos</b>
+          <div class="muted">On gym days, upload 3 angles: <b>Front</b>, <b>Back</b>, <b>Legs</b>. On June 1 you can run a slideshow.</div>
+        </div>
+        <div class="row" style="gap:8px;">
+          <select id="photoAngle">
+            <option value="front">Front</option>
+            <option value="back">Back</option>
+            <option value="legs">Legs</option>
+          </select>
+          <input id="photoFile" type="file" accept="image/*" />
+          <button class="primary" onclick="saveGymPhoto()">Save photo</button>
+          <button class="danger" onclick="clearAllPhotos()">Clear all</button>
+        </div>
+      </div>
+
+      <div class="grid2" style="margin-top:12px;">
+        <div class="cardMini">
+          <b>Quick rules</b>
+          <div class="muted" style="margin-top:6px; line-height:1.5;">
+            • Same lighting + distance helps.<br/>
+            • Try to shoot after gym or same time each gym day.<br/>
+            • Store is local (this browser/device).<br/>
+            • Use Calendar → click day to see if “Gym” block exists.
+          </div>
+        </div>
+        <div class="cardMini slideshow">
+          <b>June 1 Slideshow</b>
+          <div class="muted">Shows your photos in date order (up to June 1, 2026).</div>
+          <div class="row" style="gap:8px; margin-top:8px;">
+            <button onclick="slideshowPrev()">◀</button>
+            <button class="primary" onclick="slideshowPlay()">Play</button>
+            <button onclick="slideshowPause()">Pause</button>
+            <button onclick="slideshowNext()">▶</button>
+          </div>
+          <div class="slideStage" id="slideStage"></div>
+          <div class="muted" id="slideMeta"></div>
+        </div>
+      </div>
+
+      <h2 style="margin-top:14px;">Saved photos</h2>
+      <div class="photoGrid" id="photoGrid"></div>
+    </div>
+  </div>
+
+  <!-- NOTES -->
+  <div id="tab-notes" class="tab" style="display:none;">
+    <div class="panel">
+      <div class="row">
+        <div>
+          <b>Assistant Notes</b>
+          <div class="muted">Write what changed (deadlines, energy, surprises). Saved locally.</div>
+        </div>
+        <div class="row" style="gap:8px;">
+          <button class="primary" onclick="saveNote()">Save note</button>
+          <button onclick="copyUpdatePacket()">Copy update packet</button>
+          <button class="danger" onclick="clearNotes()">Clear notes</button>
+        </div>
+      </div>
+
+      <textarea id="noteBox" rows="4" placeholder="Example: Rekinesis moved to Tuesday. Quiz is Tuesday. Feeling tired after class."></textarea>
+
+      <div style="margin-top:12px;">
+        <b>Saved Notes</b>
+        <div class="muted">Use these to spot patterns and update your schedule.</div>
+        <div id="notesFeed" style="margin-top:8px; display:flex; flex-direction:column; gap:8px;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/** =========================
+ * PHASES
+ * ========================= */
+const TRACKING_START_ISO = "2026-02-15"; // Sunday (Week 0.5/Transition start)
+const RIGID_START_ISO    = "2026-02-22"; // Sunday (Week 1 start)
+const JUNE1_ISO          = "2026-06-01";
+const trackingStart = new Date(TRACKING_START_ISO + "T00:00:00");
+const rigidStart    = new Date(RIGID_START_ISO + "T00:00:00");
+const june1         = new Date(JUNE1_ISO + "T00:00:00");
+
+/** =========================
+ * CONFIG
+ * ========================= */
+const WEEKLY_TARGET = 100;
+const LATE_ORANGE_MIN = 1;
+const LATE_RED_MIN = 60;
+const UNDERWORK_FACTOR = 0.70;
+
+const DATA_KEY   = "gjwb_data_v3";
+const ACTIVE_KEY = "gjwb_active_v3";
+const NOTES_KEY  = "gjwb_notes_v3";
+const PREF_KEY   = "gjwb_prefs_v3";
+const THEME_KEY  = "gjwb_theme_v3";
+const EVENTS_KEY = "gjwb_events_v2";
+const SEED_KEY   = "gjwb_seed_week0_done_v2";
+const PHOTOS_KEY = "gjwb_gym_photos_v1";
+
+const dayNames = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+
+/** Category Colors */
+const CATEGORY_COLORS = {
+  "Neuro":     "#60a5fa",
+  "Math":      "#a78bfa",
+  "Rekinesis": "#fb923c",
+  "Gym":       "#facc15",
+  "Home":      "#84a98c",
+  "Health":    "#34d399",
+  "Planning":  "#22c55e",
+  "Social":    "#38bdf8",
+  "Class":     "#94a3b8",
+  "Work":      "#64748b",
+  "Prep":      "#f59e0b",
+  "Meeting":   "#93c5fd"
+};
+function catColor(cat){
+  return CATEGORY_COLORS[cat] || getComputedStyle(document.documentElement).getPropertyValue("--muted").trim() || "#999";
+}
+
+/** Habits */
+const HABITS = [
+  { id:"wake_on_time",   name:"Wake by 8:00am", points:3 },
+  { id:"sleep_on_time",  name:"In bed by 11:30pm", points:3 },
+  { id:"anti_scroll",    name:"Scrolling contained", points:2 },
+  { id:"kitchen_reset",  name:"Kitchen reset (15–20 min)", points:2 },
+];
+
+/** =========================
+ * WEEK 0.5 / TRANSITION BLOCKS (Feb 15–Feb 21)
+ * - NO GYM this week (recovery)
+ * - Add end-of-week refreshers (Math + Neuro)
+ * ========================= */
+const WEEK0_BLOCKS = [
+  { id:"mon_work", weekday:1, name:"Work (remote)", start:"10:00", end:"18:00", points:0, expectedMin:480, category:"Work" },
+  { id:"wed_work", weekday:3, name:"Work (remote)", start:"10:00", end:"18:00", points:0, expectedMin:480, category:"Work" },
+  { id:"fri_work", weekday:5, name:"Work (remote)", start:"10:00", end:"18:00", points:0, expectedMin:480, category:"Work" },
+
+  { id:"wed_online_class", weekday:3, name:"Online class (extended lunch)", start:"12:00", end:"13:30", points:0, expectedMin:90, category:"Class" },
+
+  // Week 0: Tue has QUIZ at 9am, so we remove Tue class block to avoid overlap.
+  // Keep Thu class normal.
+  { id:"thu_neuro_class", weekday:4, name:"Neuro Implants class", start:"09:00", end:"10:15", points:0, expectedMin:75, category:"Class" },
+
+  // Reviews
+  { id:"tue_neuro_review", weekday:2, name:"Neuro post-quiz review (90 min)", start:"10:20", end:"11:50", points:8, expectedMin:90, category:"Neuro" },
+  { id:"thu_neuro_review", weekday:4, name:"Neuro post-class review (90 min)", start:"10:20", end:"11:50", points:8, expectedMin:90, category:"Neuro" },
+
+  // (NO GYM IN WEEK 0.5)
+  // { id:"tue_gym_push", weekday:2, name:"Gym (Push)", start:"12:00", end:"13:15", points:6, expectedMin:75, category:"Gym" },
+  // { id:"thu_gym_pull", weekday:4, name:"Gym (Pull)", start:"12:00", end:"13:15", points:6, expectedMin:75, category:"Gym" },
+  // { id:"sat_gym_legs", weekday:6, name:"Gym (Legs)", start:"09:30", end:"10:45", points:6, expectedMin:75, category:"Gym" },
+
+  // Sunday routines
+  { id:"sun_walk_pray", weekday:0, name:"Long walk + pray", start:"08:00", end:"09:00", points:6, expectedMin:60, category:"Health" },
+
+  // PRESSURE-VALVE SUNDAY (today): start math discussion at 1:30pm
+  { id:"sun_math_disc_kickoff", weekday:0, name:"Math Discussion kickoff (Week 0) — start NOW", start:"13:30", end:"14:30", points:6, expectedMin:60, category:"Math" },
+
+  // Neuro HW2 crunch
+  { id:"sun_neuro_hw_deep", weekday:0, name:"Neuro HW2 deep work (Week 0 crunch)", start:"14:30", end:"17:00", points:12, expectedMin:150, category:"Neuro" },
+
+  { id:"sun_home_reset", weekday:0, name:"Home reset", start:"17:00", end:"18:00", points:6, expectedMin:60, category:"Home" },
+
+  // Rekinesis meeting
+  { id:"sun_rek_prep", weekday:0, name:"Rekinesis: Presentation 1 + Report 1 prep", start:"18:00", end:"19:00", points:6, expectedMin:60, category:"Rekinesis" },
+  { id:"sun_rek_meeting", weekday:0, name:"MEETING: Rekinesis team meeting", start:"19:00", end:"20:00", points:3, expectedMin:60, category:"Meeting" },
+
+  // Monday: submit
+  { id:"mon_neuro_hw_finish", weekday:1, name:"Neuro HW2 finish (Week 0)", start:"18:30", end:"20:00", points:10, expectedMin:90, category:"Neuro" },
+  { id:"mon_neuro_submit", weekday:1, name:"Neuro HW submit + upload check (due 11:59pm)", start:"23:45", end:"23:59", points:6, expectedMin:14, category:"Neuro" },
+
+  // Monday night: start math + quiz prep for Tuesday
+  { id:"mon_math_kickoff", weekday:1, name:"Math kickoff (HW + discussion outline)", start:"20:00", end:"21:00", points:6, expectedMin:60, category:"Math" },
+  { id:"mon_quiz_prep", weekday:1, name:"Neuro Quiz prep (Week 0)", start:"21:00", end:"22:00", points:6, expectedMin:60, category:"Neuro" },
+
+  // Tuesday: QUIZ at 9am
+  { id:"tue_quiz_final_prep", weekday:2, name:"Neuro Quiz final prep (Week 0)", start:"08:00", end:"08:45", points:5, expectedMin:45, category:"Neuro" },
+  { id:"tue_quiz_block", weekday:2, name:"Neuro Quiz 1 (9:00am)", start:"09:00", end:"09:50", points:8, expectedMin:50, category:"Neuro" },
+
+  // Tuesday: math push (HW + discussion due 11:59pm)
+  { id:"tue_math_deep", weekday:2, name:"Math Deep Block (HW + discussion)", start:"14:00", end:"16:30", points:10, expectedMin:150, category:"Math" },
+  { id:"tue_math_buffer", weekday:2, name:"Math buffer (finish + formatting)", start:"17:00", end:"18:15", points:8, expectedMin:75, category:"Math" },
+  { id:"tue_math_disc_finalize", weekday:2, name:"Math Discussion finalize + submit checklist", start:"18:15", end:"19:00", points:6, expectedMin:45, category:"Math" },
+  { id:"tue_math_submit", weekday:2, name:"Math HW + Discussion submit check (due 11:59pm)", start:"23:45", end:"23:59", points:4, expectedMin:14, category:"Math" },
+
+  // Wednesday: Math HW2 (moved here — due Wed before Thu class)
+  { id:"wed_math_hw2_deep", weekday:3, name:"Math HW2 deep block (due Wed)", start:"18:30", end:"20:30", points:10, expectedMin:120, category:"Math" },
+  { id:"wed_math_hw2_submit", weekday:3, name:"Math HW2 submit + upload check", start:"23:45", end:"23:59", points:4, expectedMin:14, category:"Math" },
+
+  // Rekinesis anchor still exists (transition day use-case)
+  { id:"thu_rek_anchor", weekday:4, name:"Rekinesis anchor (lab/build)", start:"14:00", end:"17:00", points:12, expectedMin:180, category:"Rekinesis" },
+
+  // Social
+  { id:"tue_2k", weekday:2, name:"2K with friends", start:"20:00", end:"23:00", points:5, expectedMin:180, category:"Social" },
+
+  // END-OF-WEEK REFRESHERS (Week 0.5 / Transition)
+  { id:"fri_neuro_refresher_w0", weekday:5, name:"Neuro REFRESHER (30 min)", start:"18:30", end:"19:00", points:4, expectedMin:30, category:"Neuro" },
+  { id:"sat_math_refresher_w0", weekday:6, name:"Math REFRESHER (30 min)", start:"16:00", end:"16:30", points:4, expectedMin:30, category:"Math" },
+  { id:"sat_neuro_refresher_w0", weekday:6, name:"Neuro REFRESHER (30 min)", start:"16:30", end:"17:00", points:4, expectedMin:30, category:"Neuro" },
+];
+
+/** =========================
+ * RIGID BLOCKS (Week 1+ starting Feb 22)
+ * Includes end-of-week refreshers
+ * ========================= */
+const RIGID_BLOCKS = [
+  { id:"mon_work", weekday:1, name:"Work (remote)", start:"10:00", end:"18:00", points:0, expectedMin:480, category:"Work" },
+  { id:"wed_work", weekday:3, name:"Work (remote)", start:"10:00", end:"18:00", points:0, expectedMin:480, category:"Work" },
+  { id:"fri_work", weekday:5, name:"Work (remote)", start:"10:00", end:"18:00", points:0, expectedMin:480, category:"Work" },
+
+  { id:"wed_online_class", weekday:3, name:"Online class (extended lunch)", start:"12:00", end:"13:30", points:0, expectedMin:90, category:"Class" },
+
+  { id:"tue_neuro_class", weekday:2, name:"Neuro Implants class", start:"09:00", end:"10:15", points:0, expectedMin:75, category:"Class" },
+  { id:"thu_neuro_class", weekday:4, name:"Neuro Implants class", start:"09:00", end:"10:15", points:0, expectedMin:75, category:"Class" },
+
+  { id:"tue_neuro_review", weekday:2, name:"Neuro post-class review (90 min)", start:"10:20", end:"11:50", points:8, expectedMin:90, category:"Neuro" },
+  { id:"thu_neuro_review", weekday:4, name:"Neuro post-class review (90 min)", start:"10:20", end:"11:50", points:8, expectedMin:90, category:"Neuro" },
+
+  { id:"tue_gym_push", weekday:2, name:"Gym (Push)", start:"12:00", end:"13:15", points:6, expectedMin:75, category:"Gym" },
+  { id:"thu_gym_pull", weekday:4, name:"Gym (Pull)", start:"12:00", end:"13:15", points:6, expectedMin:75, category:"Gym" },
+  { id:"sat_gym_legs", weekday:6, name:"Gym (Legs)", start:"09:30", end:"10:45", points:6, expectedMin:75, category:"Gym" },
+
+  { id:"sun_math_deep", weekday:0, name:"Math Deep Block (2 hrs)", start:"10:00", end:"12:00", points:10, expectedMin:120, category:"Math" },
+  { id:"tue_math_deep", weekday:2, name:"Math Deep Block (2.5 hrs)", start:"14:00", end:"16:30", points:10, expectedMin:150, category:"Math" },
+  { id:"tue_math_submit", weekday:2, name:"Math submit + quick check (due 11:59pm)", start:"23:45", end:"23:59", points:3, expectedMin:14, category:"Math" },
+
+  { id:"sat_neuro_deep", weekday:6, name:"Neuro Deep Block (2.5 hrs)", start:"12:00", end:"14:30", points:10, expectedMin:150, category:"Neuro" },
+  { id:"sun_neuro_finish", weekday:0, name:"Neuro finish (1 hr)", start:"13:00", end:"14:00", points:6, expectedMin:60, category:"Neuro" },
+  { id:"mon_neuro_submit", weekday:1, name:"Neuro submit + upload check (due 11:59pm)", start:"23:45", end:"23:59", points:6, expectedMin:14, category:"Neuro" },
+
+  { id:"thu_rek_anchor", weekday:4, name:"Rekinesis anchor (lab/build)", start:"14:00", end:"17:00", points:12, expectedMin:180, category:"Rekinesis" },
+  { id:"wed_rek_micro", weekday:3, name:"Rekinesis micro (30 min idea dump)", start:"19:30", end:"20:00", points:3, expectedMin:30, category:"Rekinesis" },
+  { id:"fri_rek_micro", weekday:5, name:"Rekinesis micro (30 min)", start:"18:15", end:"18:45", points:3, expectedMin:30, category:"Rekinesis" },
+
+  { id:"sun_walk_pray", weekday:0, name:"Long walk + pray", start:"08:00", end:"09:00", points:6, expectedMin:60, category:"Health" },
+  { id:"sun_home_reset", weekday:0, name:"Home reset", start:"14:30", end:"15:30", points:6, expectedMin:60, category:"Home" },
+  { id:"sun_week_plan", weekday:0, name:"Weekly planning", start:"15:30", end:"16:30", points:4, expectedMin:60, category:"Planning" },
+
+  // END-OF-WEEK REFRESHERS (Week 1+)
+  { id:"fri_math_refresher", weekday:5, name:"Math REFRESHER (30 min)", start:"18:45", end:"19:15", points:4, expectedMin:30, category:"Math" },
+  { id:"sat_neuro_refresher", weekday:6, name:"Neuro REFRESHER (30 min)", start:"19:00", end:"19:30", points:4, expectedMin:30, category:"Neuro" },
+  { id:"sun_math_refresher", weekday:0, name:"Math REFRESHER (30 min)", start:"16:30", end:"17:00", points:4, expectedMin:30, category:"Math" },
+  { id:"sun_neuro_refresher", weekday:0, name:"Neuro REFRESHER (30 min)", start:"17:00", end:"17:30", points:4, expectedMin:30, category:"Neuro" },
+
+  { id:"tue_2k", weekday:2, name:"2K with friends", start:"20:00", end:"23:00", points:5, expectedMin:180, category:"Social" },
+];
+
+/** Active schedule selector */
+function isRigidModeForISO(dateISO){ return new Date(dateISO + "T00:00:00") >= rigidStart; }
+function getBlocksForISO(dateISO){ return isRigidModeForISO(dateISO) ? RIGID_BLOCKS : WEEK0_BLOCKS; }
+function findBlockById(dateISO, id){ return getBlocksForISO(dateISO).find(b=>b.id===id) || null; }
+
+/** =========================
+ * Storage helpers
+ * ========================= */
+function loadData(){ return JSON.parse(localStorage.getItem(DATA_KEY) || '{"weeks":{}}'); }
+function saveData(d){ localStorage.setItem(DATA_KEY, JSON.stringify(d)); }
+function loadActive(){ return JSON.parse(localStorage.getItem(ACTIVE_KEY) || "null"); }
+function saveActive(a){ localStorage.setItem(ACTIVE_KEY, JSON.stringify(a)); }
+function clearActive(){ localStorage.removeItem(ACTIVE_KEY); }
+function loadNotes(){ return JSON.parse(localStorage.getItem(NOTES_KEY) || "[]"); }
+function saveNotes(arr){ localStorage.setItem(NOTES_KEY, JSON.stringify(arr)); }
+function loadPrefs(){
+  let p = JSON.parse(localStorage.getItem(PREF_KEY) || "{}");
+  if (p.hideDone === undefined) p.hideDone = false;
+  if (p.sortMode === undefined) p.sortMode = "time";
+  return p;
+}
+function savePrefs(p){ localStorage.setItem(PREF_KEY, JSON.stringify(p)); }
+function loadEvents(){ return JSON.parse(localStorage.getItem(EVENTS_KEY) || "[]"); }
+function saveEvents(arr){ localStorage.setItem(EVENTS_KEY, JSON.stringify(arr)); }
+function loadPhotos(){ return JSON.parse(localStorage.getItem(PHOTOS_KEY) || "[]"); }
+function savePhotos(arr){ localStorage.setItem(PHOTOS_KEY, JSON.stringify(arr)); }
+
+function isoDate(d){
+  const y=d.getFullYear(), m=String(d.getMonth()+1).padStart(2,'0'), day=String(d.getDate()).padStart(2,'0');
+  return `${y}-${m}-${day}`;
+}
+function parseHHMM(hhmm){ const [h,m]=hhmm.split(":").map(Number); return {h,m}; }
+function setTimeOnDate(dateObj, hhmm){
+  const {h,m} = parseHHMM(hhmm);
+  const d = new Date(dateObj);
+  d.setHours(h,m,0,0);
+  return d;
+}
+function minutesBetween(msA, msB){ return Math.max(0, Math.round((msB-msA)/60000)); }
+function earnedPointsForDuration(basePoints, expectedMin, actualMin){
+  if ((basePoints||0) <= 0) return 0;
+  if (expectedMin > 0 && actualMin < expectedMin * UNDERWORK_FACTOR){
+    return Math.max(0, Math.round(basePoints * UNDERWORK_FACTOR));
+  }
+  return basePoints;
+}
+function hhmmToMinutes(hhmm){
+  const [h,m]=hhmm.split(":").map(Number);
+  return h*60+m;
+}
+function minutesToHHMM(min){
+  const h = Math.floor(min/60);
+  const m = min%60;
+  return String(h).padStart(2,'0') + ":" + String(m).padStart(2,'0');
+}
+function clamp(n,min,max){ return Math.max(min, Math.min(max,n)); }
+function addDaysISO(iso, days){
+  const d = new Date(iso+"T00:00:00");
+  d.setDate(d.getDate()+days);
+  return isoDate(d);
+}
+function weekdayOfISO(iso){ return new Date(iso+"T00:00:00").getDay(); }
+
+/** =========================
+ * Week runs Sun→Sat
+ * ========================= */
+function getWeekStartDate(dateObj){
+  const d = new Date(dateObj);
+  d.setHours(0,0,0,0);
+  const day = d.getDay();
+  d.setDate(d.getDate() - day);
+  return d;
+}
+function weekStartKey(dateObj){ return getWeekStartDate(dateObj).toDateString(); }
+function weekEndDate(dateObj){ const ws=getWeekStartDate(dateObj); const we=new Date(ws); we.setDate(ws.getDate()+6); return we; }
+
+/** =========================
+ * App state
+ * ========================= */
+let prefs = loadPrefs();
+let data = loadData();
+const now = new Date();
+
+function trackingLocked(){ return now < trackingStart; }
+function guardTracking(){
+  if(trackingLocked()){
+    alert("Tracking is locked until Sun Feb 15, 2026 (Week 0.5 start).");
+    return false;
+  }
+  return true;
+}
+
+const effectiveNow = trackingLocked() ? new Date(trackingStart) : now;
+const currentWeekKey = weekStartKey(effectiveNow);
+const ws = getWeekStartDate(effectiveNow);
+const we = weekEndDate(effectiveNow);
+
+let viewDay = now.getDay();
+
+/** Calendar state (preview across weeks until Jun 1) */
+let calAnchor = new Date(effectiveNow);
+let calMode = "week";
+let calSelectedISO = isoDate(effectiveNow);
+
+/** Ensure week exists */
+if (!data.weeks[currentWeekKey]){
+  data.weeks[currentWeekKey] = { days:{}, weeklyPoints:0, weeklyMinutes:0, makeups:[], prepBlocks:[] };
+  saveData(data);
+}
+
+/** Ensure data shape */
+function ensureWeekShape(weekKey){
+  if(!data.weeks[weekKey]) data.weeks[weekKey] = { days:{}, weeklyPoints:0, weeklyMinutes:0, makeups:[], prepBlocks:[] };
+  if(!data.weeks[weekKey].makeups) data.weeks[weekKey].makeups = [];
+  if(!data.weeks[weekKey].prepBlocks) data.weeks[weekKey].prepBlocks = [];
+  if(!data.weeks[weekKey].days) data.weeks[weekKey].days = {};
+}
+function ensureDayRecord(weekKey, dateISO){
+  ensureWeekShape(weekKey);
+  if(!data.weeks[weekKey].days[dateISO]){
+    data.weeks[weekKey].days[dateISO] = { tasks:{}, habits:{}, dailyPoints:0, dailyMinutes:0 };
+  }
+}
+
+/** Seed Week 0 deadlines once (optional helper) */
+function seedWeek0EventsOnce(){
+  if(localStorage.getItem(SEED_KEY)==="1") return;
+  const todayISO = isoDate(now);
+  const inWeek0 = (todayISO >= "2026-02-15" && todayISO <= "2026-02-21");
+  if(!inWeek0) return;
+
+  const events = loadEvents();
+  const hasAny = events.some(e => e.seedWeek0);
+  if(hasAny){ localStorage.setItem(SEED_KEY,"1"); return; }
+
+  const seeded = [
+    { id:"ev_week0_neurohw", name:"Neuro HW2 (due Mon 11:59pm)", type:"assignment", dueMs:new Date("2026-02-16T23:59:00").getTime(), seedWeek0:true, createdAt:Date.now() },
+    { id:"ev_week0_mathhw", name:"Math HW short/long (due Tue 11:59pm)", type:"assignment", dueMs:new Date("2026-02-17T23:59:00").getTime(), seedWeek0:true, createdAt:Date.now() },
+    { id:"ev_week0_mathdisc", name:"Math Discussion (due Tue 11:59pm)", type:"assignment", dueMs:new Date("2026-02-17T23:59:00").getTime(), seedWeek0:true, createdAt:Date.now() },
+    { id:"ev_week0_neuroquiz", name:"Neuro Quiz 1 (Tue 9:00am)", type:"quiz", totalMinutes:50, dueMs:new Date("2026-02-17T09:00:00").getTime(), seedWeek0:true, createdAt:Date.now() },
+    { id:"ev_week0_mathhw2", name:"Math HW2 (due Wed before Thu class)", type:"assignment", dueMs:new Date("2026-02-18T23:59:00").getTime(), seedWeek0:true, createdAt:Date.now() },
+    { id:"ev_june1", name:"June 1 checkpoint — everything sorted", type:"midterm", dueMs:june1.getTime(), seedWeek0:true, createdAt:Date.now() },
+  ];
+
+  saveEvents([...seeded, ...events]);
+  localStorage.setItem(SEED_KEY,"1");
+}
+
+/** =========================
+ * Recompute points
+ * ========================= */
+function recomputeWeek(weekKey, persist=true){
+  ensureWeekShape(weekKey);
+  const week = data.weeks[weekKey];
+  let wPts=0, wMins=0;
+
+  Object.entries(week.days).forEach(([dISO, day])=>{
+    let pts=0, mins=0;
+
+    Object.values(day.tasks).forEach(t=>{
+      if(t.done){
+        pts += (t.earnedPoints||0);
+        mins += (t.minutes||0);
+      }
+    });
+
+    HABITS.forEach(h=>{ if(day.habits[h.id]) pts += h.points; });
+
+    day.dailyPoints = pts;
+    day.dailyMinutes = mins;
+    wPts += pts;
+    wMins += mins;
+  });
+
+  week.weeklyPoints = wPts;
+  week.weeklyMinutes = wMins;
+  if(persist) saveData(data);
+}
+
+function getViewedISO(){
+  const d = new Date(ws);
+  d.setDate(ws.getDate() + viewDay);
+  return isoDate(d);
+}
+function getTaskRec(weekKey, dateISO, taskId){
+  ensureDayRecord(weekKey, dateISO);
+  return data.weeks[weekKey].days[dateISO].tasks[taskId] || null;
+}
+function isTaskDone(weekKey, dateISO, taskId){
+  return !!getTaskRec(weekKey, dateISO, taskId)?.done;
+}
+function lateClassForTask(task, viewedDate){
+  if ((task.points||0) <= 0) return "";
+  const end = setTimeOnDate(viewedDate, task.end);
+  const diffMin = Math.floor((now - end)/60000);
+  if (diffMin >= LATE_RED_MIN) return "verylate";
+  if (diffMin >= LATE_ORANGE_MIN) return "late";
+  return "";
+}
+
+/** =========================
+ * Makeups + Prep scheduling (collision-safe)
+ * ========================= */
+const TV_START_HHMM = "07:00";
+const TV_END_HHMM   = "24:00";
+
+function getBusyIntervalsForDay(dateISO){
+  ensureWeekShape(currentWeekKey);
+  const wd = weekdayOfISO(dateISO);
+  const blocks = getBlocksForISO(dateISO);
+
+  const base = blocks
+    .filter(b=>b.weekday===wd)
+    .map(b=>({
+      startMin: hhmmToMinutes(b.start),
+      endMin: (b.end==="24:00")? 1440 : hhmmToMinutes(b.end),
+      kind:"base",
+      id: b.id
+    }));
+
+  const mk = (data.weeks[currentWeekKey].makeups || [])
+    .filter(m=>m.assignedDateISO===dateISO)
+    .map(m=>({
+      startMin: hhmmToMinutes(m.start),
+      endMin: (m.end==="24:00")? 1440 : hhmmToMinutes(m.end),
+      kind:"makeup",
+      id: m.makeupId
+    }));
+
+  const prep = (data.weeks[currentWeekKey].prepBlocks || [])
+    .filter(p=>p.assignedDateISO===dateISO)
+    .map(p=>({
+      startMin: hhmmToMinutes(p.start),
+      endMin: (p.end==="24:00")? 1440 : hhmmToMinutes(p.end),
+      kind:"prep",
+      id: p.prepId
+    }));
+
+  const all = [...base, ...mk, ...prep]
+    .filter(x => x.endMin > x.startMin)
+    .sort((a,b)=>a.startMin - b.startMin);
+
+  const merged = [];
+  for(const it of all){
+    if(merged.length===0){ merged.push({...it}); continue; }
+    const last = merged[merged.length-1];
+    if(it.startMin <= last.endMin){
+      last.endMin = Math.max(last.endMin, it.endMin);
+    } else merged.push({...it});
+  }
+  return merged;
+}
+
+function findNextGapForMakeup(neededMin){
+  const startMinWin = hhmmToMinutes(TV_START_HHMM);
+  const endMinWin = hhmmToMinutes(TV_END_HHMM);
+  const todayISO = isoDate(now);
+
+  let cursorISO = todayISO;
+  while(true){
+    const cursorDate = new Date(cursorISO+"T00:00:00");
+    if(cursorDate > we) break;
+
+    const busy = getBusyIntervalsForDay(cursorISO);
+
+    let searchStart = startMinWin;
+    if(cursorISO === todayISO){
+      const nowMin = now.getHours()*60 + now.getMinutes();
+      searchStart = clamp(nowMin + 10, startMinWin, endMinWin);
+    }
+
+    let t = searchStart;
+    for(const b of busy){
+      if(b.endMin <= searchStart) continue;
+      const bs = Math.max(b.startMin, startMinWin);
+      const be = Math.min(b.endMin, endMinWin);
+
+      if(bs > t){
+        const gap = bs - t;
+        if(gap >= neededMin){
+          return { dateISO: cursorISO, startMin: t, endMin: t + neededMin };
+        }
+      }
+      t = Math.max(t, be);
+    }
+
+    if(endMinWin > t && (endMinWin - t) >= neededMin){
+      return { dateISO: cursorISO, startMin: t, endMin: t + neededMin };
+    }
+
+    cursorISO = addDaysISO(cursorISO, 1);
+  }
+  return null;
+}
+
+/** =========================
+ * Countdown helpers
+ * ========================= */
+function pad2(n){ return String(n).padStart(2,"0"); }
+function countdownTo(targetMs){
+  const diffMs = Math.max(0, targetMs - Date.now());
+  const totalMin = Math.floor(diffMs / 60000);
+  const days = Math.floor(totalMin / (60*24));
+  const rem = totalMin - days*60*24;
+  const hours = Math.floor(rem / 60);
+  const minutes = rem - hours*60;
+  return { totalMin, days, hours, minutes, text: `${days}d ${pad2(hours)}h ${pad2(minutes)}m` };
+}
+function msFromLocalInput(str){ return new Date(str).getTime(); }
+
+/** Prep windows */
+const PREF_WINDOWS = [
+  { weekday:1, start:"12:45", end:"13:00" },
+  { weekday:1, start:"14:45", end:"15:15" },
+  { weekday:1, start:"16:45", end:"17:00" },
+  { weekday:5, start:"12:45", end:"13:00" },
+  { weekday:5, start:"14:45", end:"15:15" },
+  { weekday:5, start:"16:45", end:"17:00" },
+
+  { weekday:0, start:"19:00", end:"21:00" },
+  { weekday:1, start:"19:00", end:"22:00" },
+  { weekday:2, start:"17:00", end:"19:30" },
+  { weekday:3, start:"19:00", end:"21:00" },
+  { weekday:4, start:"19:00", end:"21:00" },
+  { weekday:6, start:"16:00", end:"19:00" },
+];
+
+function dayLoadMinutes(dateISO){
+  const wd = weekdayOfISO(dateISO);
+  const blocks = getBlocksForISO(dateISO);
+  const base = blocks.filter(b=>b.weekday===wd).reduce((s,b)=>s+(b.expectedMin||0),0);
+  const wk = data.weeks[currentWeekKey];
+  const mk = (wk?.makeups||[]).filter(m=>m.assignedDateISO===dateISO).reduce((s,m)=>s+(m.expectedMin||0),0);
+  const prep = (wk?.prepBlocks||[]).filter(p=>p.assignedDateISO===dateISO).reduce((s,p)=>s+(p.expectedMin||0),0);
+  return base + mk + prep;
+}
+function listFreeGapsWithinWindow(dateISO, winStartMin, winEndMin){
+  const busy = getBusyIntervalsForDay(dateISO);
+  let t = winStartMin;
+  const gaps = [];
+  for(const b of busy){
+    const bs = Math.max(b.startMin, winStartMin);
+    const be = Math.min(b.endMin, winEndMin);
+    if(be <= winStartMin) continue;
+    if(bs > t) gaps.push({ startMin:t, endMin:bs });
+    t = Math.max(t, be);
+  }
+  if(winEndMin > t) gaps.push({ startMin:t, endMin:winEndMin });
+  return gaps.filter(g=>g.endMin > g.startMin);
+}
+function dayCapacityMinutes(dateISO){
+  const wd = weekdayOfISO(dateISO);
+  const wins = PREF_WINDOWS.filter(w=>w.weekday===wd);
+  let cap = 0;
+  wins.forEach(w=>{
+    const s = hhmmToMinutes(w.start), e = hhmmToMinutes(w.end);
+    const gaps = listFreeGapsWithinWindow(dateISO, s, e);
+    gaps.forEach(g=> cap += (g.endMin - g.startMin));
+  });
+  return cap;
+}
+function eventTotalMinutes(ev){
+  if(ev.type==="meeting") return 0;
+  if(ev.type==="fun") return 0;
+  if(ev.type==="assignment") return 180;
+  if(ev.type==="midterm") return 5*60;
+  if(ev.type==="quiz") return ev.totalMinutes || 90;
+  return ev.totalMinutes || 60;
+}
+function eventWindowStartISO(ev){
+  const dueISO = isoDate(new Date(ev.dueMs));
+  if(ev.type==="midterm") return addDaysISO(dueISO, -5);
+  return isoDate(new Date());
+}
+function reschedulePrepBlocks(){
+  if(trackingLocked()) return;
+  ensureWeekShape(currentWeekKey);
+  data.weeks[currentWeekKey].prepBlocks = [];
+
+  const events = loadEvents()
+    .filter(ev=>ev.dueMs > Date.now())
+    .sort((a,b)=>a.dueMs-b.dueMs);
+
+  const weekEndISO = isoDate(we);
+  const weekStartISO = isoDate(ws);
+
+  events.forEach(ev=>{
+    let remaining = eventTotalMinutes(ev);
+    if(remaining <= 0) return;
+
+    const startISO = eventWindowStartISO(ev);
+    const dueISO = isoDate(new Date(ev.dueMs));
+
+    const candStart = (startISO > weekStartISO) ? startISO : weekStartISO;
+    const candEnd   = (dueISO < weekEndISO) ? dueISO : weekEndISO;
+
+    let cursor = candStart;
+    const candidates = [];
+    while(new Date(cursor+"T00:00:00") <= new Date(candEnd+"T00:00:00")){
+      candidates.push(cursor);
+      cursor = addDaysISO(cursor, 1);
+    }
+    if(!candidates.length) return;
+
+    const CHUNK_MAX = 60;
+    const LAMBDA = 30;
+
+    while(remaining > 0){
+      let best = null;
+      for(const dISO of candidates){
+        const cap = dayCapacityMinutes(dISO);
+        if(cap < 10) continue;
+        const load = dayLoadMinutes(dISO);
+        const score = (load + LAMBDA) / (cap + 1);
+        if(!best || score < best.score) best = { dISO, score };
+      }
+      if(!best) break;
+
+      const wd = weekdayOfISO(best.dISO);
+      const wins = PREF_WINDOWS.filter(w=>w.weekday===wd);
+
+      let placed = false;
+      for(const w of wins){
+        const s = hhmmToMinutes(w.start), e = hhmmToMinutes(w.end);
+        const gaps = listFreeGapsWithinWindow(best.dISO, s, e);
+        for(const g of gaps){
+          const gapLen = g.endMin - g.startMin;
+          if(gapLen < 10) continue;
+
+          const chunk = Math.min(remaining, CHUNK_MAX, gapLen);
+          const prepId = "prep_" + ev.id + "_" + Date.now() + "_" + Math.random().toString(16).slice(2);
+
+          data.weeks[currentWeekKey].prepBlocks.push({
+            prepId,
+            eventId: ev.id,
+            name: `PREP: ${ev.name}`,
+            category: "Prep",
+            points: 4,
+            expectedMin: chunk,
+            assignedDateISO: best.dISO,
+            start: minutesToHHMM(g.startMin),
+            end: minutesToHHMM(g.startMin + chunk),
+            done:false
+          });
+
+          remaining -= chunk;
+          placed = true;
+          break;
+        }
+        if(placed) break;
+      }
+      if(!placed) break;
+    }
+  });
+
+  saveData(data);
+}
+
+/** =========================
+ * Tabs
+ * ========================= */
+document.querySelectorAll(".tabbtn").forEach(btn=>{
+  btn.onclick = ()=>{
+    document.querySelectorAll(".tabbtn").forEach(b=>b.classList.remove("active"));
+    btn.classList.add("active");
+    const tab = btn.dataset.tab;
+    document.querySelectorAll(".tab").forEach(t=>t.style.display="none");
+    document.getElementById("tab-"+tab).style.display="block";
+    renderAll();
+  };
+});
+
+/** Preferences */
+document.getElementById("toggleHideDoneBtn").onclick = ()=>{
+  prefs.hideDone = !prefs.hideDone;
+  savePrefs(prefs);
+  renderAll();
+};
+document.getElementById("toggleSortBtn").onclick = ()=>{
+  prefs.sortMode = (prefs.sortMode === "time") ? "status" : "time";
+  savePrefs(prefs);
+  renderAll();
+};
+
+/** =========================
+ * Base tasks start/stop
+ * ========================= */
+function startTask(taskId){
+  if(!guardTracking()) return;
+  const viewedISO = getViewedISO();
+  const active = loadActive();
+  if(active){ alert("Finish the current running task first."); return; }
+  saveActive({ weekKey: currentWeekKey, dateISO: viewedISO, taskId, startedAtMs: Date.now(), kind:"base" });
+  renderAll();
+}
+function stopTask(taskId){
+  if(!guardTracking()) return;
+  const active = loadActive();
+  if(!active || active.kind!=="base" || active.taskId !== taskId){ alert("This task is not running."); return; }
+
+  const task = findBlockById(active.dateISO, taskId);
+  const mins = minutesBetween(active.startedAtMs, Date.now());
+  const earned = earnedPointsForDuration(task.points, task.expectedMin, mins);
+
+  ensureDayRecord(active.weekKey, active.dateISO);
+  data.weeks[active.weekKey].days[active.dateISO].tasks[taskId] = {
+    done:true, minutes:mins, earnedPoints:earned,
+    startedAt: active.startedAtMs, stoppedAt: Date.now()
+  };
+
+  if(task.category === "Gym"){
+    nudgeGymPhoto(taskId, active.dateISO);
+  }
+
+  clearActive();
+  recomputeWeek(active.weekKey, true);
+  renderAll();
+}
+function markDoneNoTimer(taskId){
+  if(!guardTracking()) return;
+  const viewedISO = getViewedISO();
+  const task = findBlockById(viewedISO, taskId);
+  ensureDayRecord(currentWeekKey, viewedISO);
+  data.weeks[currentWeekKey].days[viewedISO].tasks[taskId] = { done:true, minutes:0, earnedPoints:task.points };
+  if(task.category === "Gym"){
+    nudgeGymPhoto(taskId, viewedISO);
+  }
+  recomputeWeek(currentWeekKey, true);
+  renderAll();
+}
+function undoTask(taskId){
+  if(!guardTracking()) return;
+  const viewedISO = getViewedISO();
+  ensureDayRecord(currentWeekKey, viewedISO);
+  delete data.weeks[currentWeekKey].days[viewedISO].tasks[taskId];
+  recomputeWeek(currentWeekKey, true);
+  renderAll();
+}
+function manualResetWeek(){
+  if(!confirm("Reset current week logs?")) return;
+  data.weeks[currentWeekKey] = { days:{}, weeklyPoints:0, weeklyMinutes:0, makeups:[], prepBlocks:[] };
+  saveData(data);
+  clearActive();
+  renderAll();
+}
+
+/** =========================
+ * Notes
+ * ========================= */
+function escapeHtml(str){
+  return str.replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
+}
+function saveNote(){
+  const txt = (document.getElementById("noteBox")?.value || "").trim();
+  if(!txt){ alert("Write a note first."); return; }
+  const notes = loadNotes();
+  notes.unshift({ ts:new Date().toISOString(), weekKey: currentWeekKey, text: txt });
+  saveNotes(notes);
+  document.getElementById("noteBox").value = "";
+  renderNotes();
+}
+function renderNotes(){
+  const feed = document.getElementById("notesFeed");
+  if(!feed) return;
+  feed.innerHTML = "";
+  const notes = loadNotes();
+  if(notes.length===0){
+    const empty = document.createElement("div");
+    empty.className="muted";
+    empty.textContent="(No notes yet)";
+    feed.appendChild(empty);
+    return;
+  }
+  notes.slice(0,20).forEach(n=>{
+    const div = document.createElement("div");
+    div.className="cardMini";
+    const when = new Date(n.ts);
+    div.innerHTML = `<div class="muted">${when.toLocaleString()} • Week: ${n.weekKey}</div><div style="margin-top:6px;">${escapeHtml(n.text)}</div>`;
+    feed.appendChild(div);
+  });
+}
+function clearNotes(){
+  if(!confirm("Clear all notes?")) return;
+  localStorage.removeItem(NOTES_KEY);
+  renderNotes();
+}
+function copyUpdatePacket(){
+  recomputeWeek(currentWeekKey, !trackingLocked());
+  const week = data.weeks[currentWeekKey];
+  const notes = loadNotes().slice(0,5);
+
+  const packet = {
+    app: "GreatJon World Beater",
+    trackingStart: TRACKING_START_ISO,
+    rigidStart: RIGID_START_ISO,
+    june1: JUNE1_ISO,
+    weekStartKey: currentWeekKey,
+    todayISO: isoDate(new Date()),
+    weeklyPoints: week.weeklyPoints || 0,
+    weeklyMinutes: week.weeklyMinutes || 0,
+    makeups: (week.makeups||[]).slice(0,10),
+    prepBlocks: (week.prepBlocks||[]).slice(0,15),
+    events: loadEvents().slice(0,10),
+    gymPhotosCount: loadPhotos().length,
+    recentNotes: notes.map(n=>({ts:n.ts, text:n.text})),
+    request: "Use this update packet to adjust schedule, deadlines, and next-week plan."
+  };
+
+  const txt = JSON.stringify(packet, null, 2);
+  navigator.clipboard.writeText(txt).then(()=> alert("Copied update packet. Paste into ChatGPT."))
+    .catch(()=> alert("Copy failed. Manually copy:\n\n"+txt));
+}
+
+/** =========================
+ * Countdown UI
+ * ========================= */
+function addEventFromUI(){
+  if(!guardTracking()) return;
+
+  const name = (document.getElementById("evName").value || "").trim();
+  const type = document.getElementById("evType").value;
+  const dueStr = document.getElementById("evDue").value;
+
+  if(!name || !dueStr){ alert("Add a name + due date/time."); return; }
+
+  const ev = {
+    id: "ev_" + Date.now(),
+    name,
+    type,
+    dueMs: msFromLocalInput(dueStr),
+    createdAt: Date.now()
+  };
+
+  const events = loadEvents();
+  events.unshift(ev);
+  saveEvents(events);
+
+  document.getElementById("evName").value = "";
+  document.getElementById("evDue").value = "";
+
+  reschedulePrepBlocks();
+  renderAll();
+}
+function removeEvent(evId){
+  if(!guardTracking()) return;
+  const events = loadEvents().filter(e=>e.id!==evId);
+  saveEvents(events);
+  reschedulePrepBlocks();
+  renderAll();
+}
+function renderEvents(){
+  const box = document.getElementById("eventsList");
+  if(!box) return;
+  box.innerHTML = "";
+
+  const events = loadEvents()
+    .filter(ev=>ev.dueMs > Date.now())
+    .sort((a,b)=>a.dueMs-b.dueMs);
+
+  if(!events.length){
+    box.innerHTML = `<div class="muted">(No upcoming events yet)</div>`;
+    return;
+  }
+
+  events.slice(0,12).forEach(ev=>{
+    const cd = countdownTo(ev.dueMs);
+    const div = document.createElement("div");
+    div.className = "task";
+    div.style.setProperty("--catc", catColor("Prep"));
+    div.style.setProperty("border-color", "color-mix(in srgb, var(--line) 90%, transparent)");
+    div.innerHTML = `
+      <div class="taskHeader">
+        <div>
+          <div class="taskTitle">${ev.name}</div>
+          <div class="taskMeta">
+            <span class="pill">${ev.type.toUpperCase()}</span>
+            <span class="pill warn">${cd.text}</span>
+            <span class="pill">${new Date(ev.dueMs).toLocaleString()}</span>
+          </div>
+        </div>
+        <div class="taskMeta">
+          <button class="danger" onclick="removeEvent('${ev.id}')">Remove</button>
+        </div>
+      </div>
+    `;
+    box.appendChild(div);
+  });
+}
+
+/** =========================
+ * Category coloring for blocks (task cards + tv blocks)
+ * ========================= */
+function applyCategoryStripe(el, category){
+  const c = catColor(category);
+  el.style.setProperty("--catc", c);
+  el.style.setProperty("border-color", "color-mix(in srgb, var(--line) 90%, transparent)");
+  el.style.setProperty("box-shadow", `inset 6px 0 0 0 ${c}`);
+}
+function applyCategoryBg(el, category){
+  const c = catColor(category);
+  el.style.background = `color-mix(in srgb, ${c} 12%, var(--card))`;
+  el.style.borderColor = `color-mix(in srgb, ${c} 45%, var(--line))`;
+}
+
+/** =========================
+ * TV GUIDE
+ * ========================= */
+function renderTvGuide(){
+  const viewedISO = getViewedISO();
+  const isTodayView = (viewedISO === isoDate(now));
+
+  document.getElementById("tvRangeText").textContent =
+    `${dayNames[viewDay]} • ${viewedISO} • ${TV_START_HHMM}–${TV_END_HHMM}`;
+
+  const startMin = hhmmToMinutes(TV_START_HHMM);
+  const endMin = hhmmToMinutes(TV_END_HHMM);
+  const spanMin = endMin - startMin;
+
+  const grid = document.getElementById("tvGrid");
+  const blocksEl = document.getElementById("tvBlocks");
+  const line = document.getElementById("tvNowLine");
+  const dot = document.getElementById("tvNowDot");
+
+  grid.innerHTML = "";
+  blocksEl.innerHTML = "";
+
+  for(let h=7; h<=24; h++){
+    const minute = (h===24)? 24*60 : h*60;
+    const pct = ((minute - startMin)/spanMin)*100;
+
+    const tick = document.createElement("div");
+    tick.className = "tvTick";
+    tick.style.left = pct + "%";
+    grid.appendChild(tick);
+
+    if(h % 2 === 0 || h===7 || h===24){
+      const lab = document.createElement("div");
+      lab.className = "tvTickLabel";
+      lab.style.left = pct + "%";
+      lab.textContent = (h===24) ? "24" : String(h);
+      grid.appendChild(lab);
+    }
+  }
+
+  if(isTodayView){
+    const nowMin = now.getHours()*60 + now.getMinutes();
+    const pctNow = ((nowMin - startMin)/spanMin)*100;
+    const pctClamped = clamp(pctNow, 0, 100);
+    line.style.display = "block";
+    dot.style.display = "block";
+    line.style.left = pctClamped + "%";
+    dot.style.left = pctClamped + "%";
+  } else {
+    line.style.display = "none";
+    dot.style.display = "none";
+  }
+
+  ensureDayRecord(currentWeekKey, viewedISO);
+  ensureWeekShape(currentWeekKey);
+
+  const blocks = getBlocksForISO(viewedISO);
+
+  const dayTasks = blocks
+    .filter(b=>b.weekday === viewDay)
+    .sort((a,b)=>a.start.localeCompare(b.start))
+    .map(t=>({ kind:"base", ...t }));
+
+  const mk = (data.weeks[currentWeekKey].makeups || [])
+    .filter(m => m.assignedDateISO === viewedISO)
+    .sort((a,b)=>a.start.localeCompare(b.start))
+    .map(m=>({
+      kind:"makeup",
+      id: m.makeupId,
+      name: m.name,
+      category: m.category,
+      points: m.points,
+      expectedMin: m.expectedMin,
+      start: m.start,
+      end: m.end,
+      done: !!m.done
+    }));
+
+  const prep = (data.weeks[currentWeekKey].prepBlocks || [])
+    .filter(p => p.assignedDateISO === viewedISO)
+    .sort((a,b)=>a.start.localeCompare(b.start))
+    .map(p=>({
+      kind:"prep",
+      id: p.prepId,
+      name: p.name,
+      category: "Prep",
+      points: p.points,
+      expectedMin: p.expectedMin,
+      start: p.start,
+      end: p.end,
+      done: !!p.done
+    }));
+
+  const all = [...dayTasks, ...mk, ...prep].sort((a,b)=>a.start.localeCompare(b.start));
+  const nowMin = now.getHours()*60 + now.getMinutes();
+
+  all.forEach(t=>{
+    const st = hhmmToMinutes(t.start);
+    const en = (t.end === "24:00") ? 24*60 : hhmmToMinutes(t.end);
+    const leftPct = ((st - startMin)/spanMin)*100;
+    const widthPct = ((en - st)/spanMin)*100;
+
+    if(en <= startMin || st >= endMin) return;
+    const isNow = isTodayView && nowMin >= st && nowMin < en;
+
+    const el = document.createElement("div");
+    el.className = "tvBlock";
+    if(widthPct < 8) el.classList.add("small");
+    if(isNow) el.classList.add("now");
+
+    let done = false;
+    if(t.kind==="base"){
+      const rec = getTaskRec(currentWeekKey, viewedISO, t.id);
+      done = !!rec?.done;
+    } else done = !!t.done;
+
+    if(done) el.classList.add("done");
+
+    el.style.left = clamp(leftPct, 0, 100) + "%";
+    el.style.width = clamp(widthPct, 0.5, 100) + "%";
+
+    applyCategoryBg(el, t.category);
+
+    el.title = `${t.name} • ${t.start}-${t.end} • ${t.category}`;
+    el.textContent = `${t.start} ${t.name}`;
+    blocksEl.appendChild(el);
+  });
+}
+
+/** =========================
+ * Tasks render (base + makeups + prep)
+ * ========================= */
+function renderTasks(){
+  const list = document.getElementById("tasksList");
+  list.innerHTML = "";
+
+  const viewedISO = getViewedISO();
+  const viewedDate = new Date(viewedISO+"T00:00:00");
+
+  ensureDayRecord(currentWeekKey, viewedISO);
+  ensureWeekShape(currentWeekKey);
+
+  const active = loadActive();
+  const isTodayView = (viewedISO === isoDate(now));
+
+  const blocks = getBlocksForISO(viewedISO);
+  const baseTasks = blocks.filter(b=>b.weekday===viewDay).map(t=>({kind:"base", ...t}));
+
+  const makeups = (data.weeks[currentWeekKey].makeups || [])
+    .filter(m=>m.assignedDateISO===viewedISO)
+    .map(m=>({
+      kind:"makeup",
+      id: m.makeupId,
+      name: m.name,
+      category: m.category,
+      points: m.points,
+      expectedMin: m.expectedMin,
+      start: m.start,
+      end: m.end,
+      done: !!m.done
+    }));
+
+  const prep = (data.weeks[currentWeekKey].prepBlocks || [])
+    .filter(p=>p.assignedDateISO===viewedISO)
+    .map(p=>({
+      kind:"prep",
+      id: p.prepId,
+      name: p.name,
+      category: "Prep",
+      points: p.points,
+      expectedMin: p.expectedMin,
+      start: p.start,
+      end: p.end,
+      done: !!p.done
+    }));
+
+  let tasks = [...baseTasks, ...makeups, ...prep];
+
+  tasks.sort((a,b)=>{
+    const aDone = (a.kind==="base") ? isTaskDone(currentWeekKey, viewedISO, a.id) : !!a.done;
+    const bDone = (b.kind==="base") ? isTaskDone(currentWeekKey, viewedISO, b.id) : !!b.done;
+    if(aDone !== bDone) return aDone ? 1 : -1;
+    return a.start.localeCompare(b.start);
+  });
+
+  tasks.forEach(task=>{
+    const div = document.createElement("div");
+    div.className = "task";
+
+    let done = false;
+    let rec = null;
+
+    if(task.kind==="base"){
+      rec = getTaskRec(currentWeekKey, viewedISO, task.id);
+      done = !!rec?.done;
+    } else done = !!task.done;
+
+    if (prefs.hideDone && done) return;
+
+    let lateC = "";
+    if(task.kind==="base" && isTodayView && !done){
+      lateC = lateClassForTask(task, viewedDate);
+    }
+    if(lateC) div.classList.add(lateC);
+    if(done) div.classList.add("completed");
+
+    applyCategoryStripe(div, task.category);
+
+    let isActive = false;
+    if(active && task.kind==="base"){
+      isActive = active.kind==="base" && active.dateISO===viewedISO && active.taskId===task.id;
+    }
+    if(isActive) div.classList.add("activeOutline");
+
+    const pillStatus = done ? `<span class="pill gray">Done</span>` : `<span class="pill">Open</span>`;
+    const pillLate = (task.kind==="base" && lateC==="late") ? `<span class="pill warn">Late</span>`
+                   : (task.kind==="base" && lateC==="verylate") ? `<span class="pill bad">Very Late</span>`
+                   : "";
+
+    const durText = (rec && rec.minutes != null) ? `${rec.minutes} min` : `${task.expectedMin} min expected`;
+    const ptsText = (rec && rec.earnedPoints != null) ? `${rec.earnedPoints}/${task.points} pts` : `${task.points} pts`;
+
+    div.innerHTML = `
+      <div class="taskHeader">
+        <div>
+          <div class="taskTitle">${task.name}</div>
+          <div class="taskMeta">
+            <span class="pill">${dayNames[viewDay]}</span>
+            <span class="pill">${task.start}–${task.end}</span>
+            <span class="pill">${task.category}</span>
+            ${pillStatus} ${pillLate}
+          </div>
+        </div>
+        <div class="taskMeta" style="justify-content:flex-end;">
+          <span class="pill good">${ptsText}</span>
+          <span class="pill">${durText}</span>
+        </div>
+      </div>
+    `;
+
+    const btnRow = document.createElement("div");
+    btnRow.className = "taskMeta";
+    btnRow.style.gap = "8px";
+
+    if(task.kind==="base"){
+      const startBtn = document.createElement("button");
+      startBtn.className = "primary";
+      startBtn.textContent = isActive ? "Running…" : "Start";
+      startBtn.disabled = done || isActive || trackingLocked();
+      startBtn.onclick = ()=> startTask(task.id);
+
+      const stopBtn = document.createElement("button");
+      stopBtn.textContent = "Stop";
+      stopBtn.disabled = !isActive || trackingLocked();
+      stopBtn.onclick = ()=> stopTask(task.id);
+
+      const markBtn = document.createElement("button");
+      markBtn.textContent = "Mark Done";
+      markBtn.disabled = done || isActive || trackingLocked();
+      markBtn.onclick = ()=> markDoneNoTimer(task.id);
+
+      const undoBtn = document.createElement("button");
+      undoBtn.className = "ghost";
+      undoBtn.textContent = "Undo";
+      undoBtn.disabled = !done || trackingLocked();
+      undoBtn.onclick = ()=> undoTask(task.id);
+
+      if(task.category === "Gym"){
+        const up = document.createElement("button");
+        up.className = "ghost";
+        up.textContent = "Upload gym pic";
+        up.disabled = trackingLocked();
+        up.onclick = ()=>{
+          calSelectedISO = viewedISO;
+          document.querySelector('[data-tab="photos"]').click();
+        };
+        btnRow.appendChild(up);
+      }
+
+      btnRow.appendChild(startBtn);
+      btnRow.appendChild(stopBtn);
+      btnRow.appendChild(markBtn);
+      btnRow.appendChild(undoBtn);
+    }
+
+    div.appendChild(btnRow);
+    list.appendChild(div);
+  });
+
+  if(tasks.length===0){
+    const empty = document.createElement("div");
+    empty.className="muted";
+    empty.textContent="No scheduled blocks for this day.";
+    list.appendChild(empty);
+  }
+}
+
+/** KPIs + chart */
+function updateKPIs(){
+  recomputeWeek(currentWeekKey, !trackingLocked());
+  const week = data.weeks[currentWeekKey] || { weeklyPoints:0, weeklyMinutes:0, days:{} };
+
+  const viewedISO = getViewedISO();
+  ensureDayRecord(currentWeekKey, viewedISO);
+
+  document.getElementById("dailyPts").textContent = week.days[viewedISO]?.dailyPoints || 0;
+  document.getElementById("dailyMin").textContent = week.days[viewedISO]?.dailyMinutes || 0;
+
+  document.getElementById("weeklyPts").textContent = week.weeklyPoints || 0;
+  document.getElementById("weeklyMin").textContent = week.weeklyMinutes || 0;
+
+  const pct = Math.min(100, Math.round(((week.weeklyPoints||0)/WEEKLY_TARGET)*100));
+  document.getElementById("weeklyBar").style.width = pct + "%";
+  document.getElementById("todayTag").textContent = `${dayNames[viewDay]} View`;
+
+  const deltaPtsEl = document.getElementById("deltaPts");
+  const deltaMinEl = document.getElementById("deltaMin");
+
+  const full = loadData();
+  const keys = Object.keys(full.weeks).sort((a,b)=> new Date(a)-new Date(b));
+  const idx = keys.indexOf(currentWeekKey);
+  const lastKey = idx > 0 ? keys[idx-1] : null;
+
+  if(!lastKey){
+    deltaPtsEl.textContent = "—";
+    deltaMinEl.textContent = "—";
+  } else {
+    const last = full.weeks[lastKey] || { weeklyPoints:0, weeklyMinutes:0 };
+    const dPts = (week.weeklyPoints||0) - (last.weeklyPoints||0);
+    const dMin = (week.weeklyMinutes||0) - (last.weeklyMinutes||0);
+    deltaPtsEl.textContent = (dPts>=0?"+":"") + dPts;
+    deltaMinEl.textContent = (dMin>=0?"+":"") + dMin;
+  }
+}
+
+function drawProgressChart(){
+  const canvas = document.getElementById("progressChart");
+  if(!canvas) return;
+  const ctx = canvas.getContext("2d");
+
+  const cssW = canvas.clientWidth;
+  const cssH = canvas.clientHeight;
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = Math.floor(cssW * dpr);
+  canvas.height = Math.floor(cssH * dpr);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+
+  const W = cssW, H = cssH;
+  ctx.clearRect(0,0,W,H);
+
+  const bg = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim() || "#111";
+  const line = getComputedStyle(document.documentElement).getPropertyValue("--line").trim() || "#2a2f3a";
+  const accent = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#00ff88";
+  const accent2 = getComputedStyle(document.documentElement).getPropertyValue("--accent2").trim() || "#7aa7ff";
+  const muted = getComputedStyle(document.documentElement).getPropertyValue("--muted").trim() || "#9aa4b2";
+  const text = getComputedStyle(document.documentElement).getPropertyValue("--text").trim() || "#fff";
+
+  ctx.fillStyle = bg;
+  ctx.fillRect(0,0,W,H);
+
+  const full = loadData();
+  const keys = Object.keys(full.weeks).sort((a,b)=> new Date(a)-new Date(b));
+  const points = keys.map(k => (full.weeks[k].weeklyPoints||0));
+  const minutes = keys.map(k => (full.weeks[k].weeklyMinutes||0));
+
+  if(keys.length === 0){
+    ctx.fillStyle = muted;
+    ctx.font = "14px Arial";
+    ctx.fillText("No data yet — complete tasks to see trend.", 16, 28);
+    return;
+  }
+
+  const padL=40, padR=12, padT=14, padB=28;
+  const plotW = W - padL - padR;
+  const plotH = H - padT - padB;
+
+  const maxPts = Math.max(WEEKLY_TARGET, ...points);
+  const maxMin = Math.max(600, ...minutes);
+
+  function x(i){ return (keys.length===1) ? padL + plotW/2 : padL + (i/(keys.length-1))*plotW; }
+  function yPts(v){ return padT + plotH - (v/maxPts)*plotH; }
+  function yMin(v){ return padT + plotH - (v/maxMin)*plotH; }
+
+  ctx.strokeStyle = line;
+  ctx.lineWidth = 1;
+  for(let g=0; g<=4; g++){
+    const yy = padT + (g/4)*plotH;
+    ctx.beginPath(); ctx.moveTo(padL, yy); ctx.lineTo(padL+plotW, yy); ctx.stroke();
+  }
+
+  ctx.strokeStyle = accent;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  points.forEach((v,i)=>{ const xx=x(i), yy=yPts(v); if(i===0) ctx.moveTo(xx,yy); else ctx.lineTo(xx,yy); });
+  ctx.stroke();
+
+  ctx.strokeStyle = accent2;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  minutes.forEach((v,i)=>{ const xx=x(i), yy=yMin(v); if(i===0) ctx.moveTo(xx,yy); else ctx.lineTo(xx,yy); });
+  ctx.stroke();
+
+  points.forEach((v,i)=>{ ctx.fillStyle=accent; ctx.beginPath(); ctx.arc(x(i), yPts(v), 3, 0, Math.PI*2); ctx.fill(); });
+  minutes.forEach((v,i)=>{ ctx.fillStyle=accent2; ctx.beginPath(); ctx.arc(x(i), yMin(v), 3, 0, Math.PI*2); ctx.fill(); });
+
+  ctx.fillStyle=accent; ctx.fillRect(W-140, 10, 10, 10);
+  ctx.fillStyle=text; ctx.fillText("Weekly points", W-125, 19);
+  ctx.fillStyle=accent2; ctx.fillRect(W-140, 26, 10, 10);
+  ctx.fillStyle=text; ctx.fillText("Weekly minutes", W-125, 35);
+}
+
+/** =========================
+ * Schedule tab cards (this current week)
+ * ========================= */
+function renderScheduleTab(){
+  const container = document.getElementById("scheduleByDay");
+  if(!container) return;
+  container.innerHTML = "";
+
+  ensureWeekShape(currentWeekKey);
+  const week = data.weeks[currentWeekKey];
+
+  for(let wd=0; wd<7; wd++){
+    const dayCard = document.createElement("div");
+    dayCard.className="panel";
+    dayCard.style.padding="10px";
+    dayCard.innerHTML = `<b>${dayNames[wd]}</b><div class="muted">Blocks + makeups + prep</div>`;
+
+    const list = document.createElement("div");
+    list.style.marginTop="8px";
+    list.style.display="flex";
+    list.style.flexDirection="column";
+    list.style.gap="8px";
+
+    const d = new Date(ws); d.setDate(ws.getDate()+wd);
+    const dISO = isoDate(d);
+    const blocks = getBlocksForISO(dISO);
+
+    blocks.filter(b=>b.weekday===wd).sort((a,b)=>a.start.localeCompare(b.start)).forEach(b=>{
+      const item = document.createElement("div");
+      item.className="cardMini";
+      applyCategoryStripe(item, b.category);
+      item.innerHTML = `<b>${b.start}–${b.end}</b> • ${b.name}<div class="muted">${b.category} • ${b.points} pts • expected ${b.expectedMin} min</div>`;
+      list.appendChild(item);
+    });
+
+    (week.makeups||[]).filter(m=>m.assignedDateISO===dISO).sort((a,b)=>a.start.localeCompare(b.start)).forEach(m=>{
+      const item = document.createElement("div");
+      item.className="cardMini";
+      applyCategoryStripe(item, m.category);
+      item.innerHTML = `<b>${m.start}–${m.end}</b> • ${m.name}<div class="muted">${m.category} • ${m.points} pts • expected ${m.expectedMin} min</div>`;
+      list.appendChild(item);
+    });
+
+    (week.prepBlocks||[]).filter(p=>p.assignedDateISO===dISO).sort((a,b)=>a.start.localeCompare(b.start)).forEach(p=>{
+      const item = document.createElement("div");
+      item.className="cardMini";
+      applyCategoryStripe(item, "Prep");
+      item.innerHTML = `<b>${p.start}–${p.end}</b> • ${p.name}<div class="muted">Prep • ${p.points} pts • expected ${p.expectedMin} min</div>`;
+      list.appendChild(item);
+    });
+
+    if(list.children.length===0){
+      const empty = document.createElement("div");
+      empty.className="muted";
+      empty.textContent="(No scheduled blocks)";
+      list.appendChild(empty);
+    }
+
+    dayCard.appendChild(list);
+    container.appendChild(dayCard);
+  }
+}
+
+/** =========================
+ * Calendar previews through Jun 1
+ * ========================= */
+function clampDateToPreviewRange(d){
+  const min = trackingStart;
+  const max = june1;
+  const x = new Date(d);
+  if(x < min) return new Date(min);
+  if(x > max) return new Date(max);
+  return x;
+}
+function calToday(){
+  calAnchor = clampDateToPreviewRange(new Date(effectiveNow));
+  calSelectedISO = isoDate(calAnchor);
+  renderCalendar();
+}
+function calPrev(){
+  calMode = document.getElementById("calMode")?.value || calMode;
+  if(calMode==="week"){
+    calAnchor = new Date(calAnchor); calAnchor.setDate(calAnchor.getDate()-7);
+  } else {
+    calAnchor = new Date(calAnchor); calAnchor.setMonth(calAnchor.getMonth()-1);
+  }
+  calAnchor = clampDateToPreviewRange(calAnchor);
+  renderCalendar();
+}
+function calNext(){
+  calMode = document.getElementById("calMode")?.value || calMode;
+  if(calMode==="week"){
+    calAnchor = new Date(calAnchor); calAnchor.setDate(calAnchor.getDate()+7);
+  } else {
+    calAnchor = new Date(calAnchor); calAnchor.setMonth(calAnchor.getMonth()+1);
+  }
+  calAnchor = clampDateToPreviewRange(calAnchor);
+  renderCalendar();
+}
+
+function plannedBlocksForDay(dateISO){
+  const wd = weekdayOfISO(dateISO);
+  const base = getBlocksForISO(dateISO).filter(b=>b.weekday===wd);
+
+  const dObj = new Date(dateISO+"T00:00:00");
+  const wkKey = weekStartKey(dObj);
+  if(wkKey !== currentWeekKey) return base.map(b=>({kind:"base", ...b}));
+
+  ensureWeekShape(currentWeekKey);
+  const mk = (data.weeks[currentWeekKey].makeups||[]).filter(m=>m.assignedDateISO===dateISO)
+    .map(m=>({kind:"makeup", id:m.makeupId, name:m.name, category:m.category, points:m.points, expectedMin:m.expectedMin, start:m.start, end:m.end}));
+  const prep = (data.weeks[currentWeekKey].prepBlocks||[]).filter(p=>p.assignedDateISO===dateISO)
+    .map(p=>({kind:"prep", id:p.prepId, name:p.name, category:"Prep", points:p.points, expectedMin:p.expectedMin, start:p.start, end:p.end}));
+
+  return [...base.map(b=>({kind:"base", ...b})), ...mk, ...prep].sort((a,b)=>a.start.localeCompare(b.start));
+}
+
+function badgeCounts(dateISO){
+  const blocks = plannedBlocksForDay(dateISO);
+  const cats = {};
+  blocks.forEach(b=>{
+    const k = b.category;
+    cats[k] = (cats[k]||0) + 1;
+  });
+  return cats;
+}
+
+function renderCalendar(){
+  const body = document.getElementById("calBody");
+  const pill = document.getElementById("calRangePill");
+  const modeSel = document.getElementById("calMode");
+
+  if(modeSel){
+    modeSel.value = calMode;
+    modeSel.onchange = ()=>{ calMode = modeSel.value; renderCalendar(); };
+  }
+
+  calAnchor = clampDateToPreviewRange(calAnchor);
+  body.innerHTML = "";
+
+  const anchorWeekStart = getWeekStartDate(calAnchor);
+  const anchorWeekEnd = weekEndDate(calAnchor);
+
+  if(calMode === "week"){
+    pill.textContent = `${anchorWeekStart.toDateString()} → ${anchorWeekEnd.toDateString()}`;
+    const grid = document.createElement("div");
+    grid.className = "calGrid";
+    dayNames.forEach(dn=>{
+      const h = document.createElement("div");
+      h.className = "calDow";
+      h.textContent = dn.slice(0,3);
+      grid.appendChild(h);
+    });
+    for(let i=0;i<7;i++){
+      const d = new Date(anchorWeekStart); d.setDate(anchorWeekStart.getDate()+i);
+      const dISO = isoDate(d);
+      const inRange = (d >= trackingStart && d <= june1);
+      const cell = buildCalCell(dISO, !inRange);
+      grid.appendChild(cell);
+    }
+    body.appendChild(grid);
+  } else {
+    const firstOfMonth = new Date(calAnchor.getFullYear(), calAnchor.getMonth(), 1);
+    const lastOfMonth = new Date(calAnchor.getFullYear(), calAnchor.getMonth()+1, 0);
+    pill.textContent = `${firstOfMonth.toLocaleString(undefined,{month:"long"})} ${calAnchor.getFullYear()}`;
+
+    const grid = document.createElement("div");
+    grid.className = "calGrid";
+    dayNames.forEach(dn=>{
+      const h = document.createElement("div");
+      h.className = "calDow";
+      h.textContent = dn.slice(0,3);
+      grid.appendChild(h);
+    });
+
+    const start = getWeekStartDate(firstOfMonth);
+    const end = weekEndDate(lastOfMonth);
+    let cursor = new Date(start);
+
+    while(cursor <= end){
+      const dISO = isoDate(cursor);
+      const isThisMonth = cursor.getMonth() === calAnchor.getMonth();
+      const inRange = (cursor >= trackingStart && cursor <= june1);
+      const cell = buildCalCell(dISO, !inRange || !isThisMonth, !isThisMonth);
+      grid.appendChild(cell);
+      cursor.setDate(cursor.getDate()+1);
+    }
+
+    body.appendChild(grid);
+  }
+
+  renderSelectedDayList();
+}
+
+function buildCalCell(dateISO, mutedCell=false, markOtherMonth=false){
+  const d = new Date(dateISO+"T00:00:00");
+  const cell = document.createElement("div");
+  cell.className = "calCell";
+  if(mutedCell) cell.classList.add("mutedCell");
+
+  const row = document.createElement("div");
+  row.className = "calDateRow";
+
+  const dateEl = document.createElement("div");
+  dateEl.className = "calDate";
+  dateEl.textContent = markOtherMonth ? String(d.getDate()) : `${d.getDate()}`;
+
+  const badges = document.createElement("div");
+  badges.className = "calBadges";
+
+  const counts = badgeCounts(dateISO);
+  ["Neuro","Math","Rekinesis","Meeting","Gym","Home"].forEach(cat=>{
+    if(counts[cat]){
+      const b = document.createElement("div");
+      b.className = "calTiny";
+      b.style.borderColor = `color-mix(in srgb, ${catColor(cat)} 55%, var(--line))`;
+      b.style.color = `color-mix(in srgb, ${catColor(cat)} 70%, var(--text))`;
+      b.textContent = `${cat.slice(0,4)}:${counts[cat]}`;
+      badges.appendChild(b);
+    }
+  });
+
+  row.appendChild(dateEl);
+  row.appendChild(badges);
+
+  const hint = document.createElement("div");
+  hint.className = "muted";
+  hint.style.fontSize = "12px";
+  const total = plannedBlocksForDay(dateISO).length;
+  hint.textContent = total ? `${total} blocks` : `—`;
+
+  cell.appendChild(row);
+  cell.appendChild(hint);
+
+  cell.onclick = ()=>{
+    calSelectedISO = dateISO;
+    renderSelectedDayList();
+  };
+  return cell;
+}
+
+function renderSelectedDayList(){
+  const label = document.getElementById("calSelectedLabel");
+  const list = document.getElementById("calDayList");
+  label.textContent = `• ${calSelectedISO} (${dayNames[weekdayOfISO(calSelectedISO)]})`;
+  list.innerHTML = "";
+
+  const blocks = plannedBlocksForDay(calSelectedISO);
+  if(!blocks.length){
+    const empty = document.createElement("div");
+    empty.className="muted";
+    empty.textContent="(No planned blocks)";
+    list.appendChild(empty);
+    return;
+  }
+
+  blocks.forEach(b=>{
+    const div = document.createElement("div");
+    div.className = "task";
+    applyCategoryStripe(div, b.category);
+    div.innerHTML = `
+      <div class="taskHeader">
+        <div>
+          <div class="taskTitle">${b.name}</div>
+          <div class="taskMeta">
+            <span class="pill">${b.start}–${b.end}</span>
+            <span class="pill">${b.category}</span>
+            <span class="pill">${b.points} pts</span>
+          </div>
+        </div>
+        <div class="taskMeta">
+          <span class="pill">${b.expectedMin} min</span>
+          <span class="pill gray">${b.kind.toUpperCase()}</span>
+        </div>
+      </div>
+    `;
+    list.appendChild(div);
+  });
+}
+function jumpSelectedToDashboard(){
+  const d = new Date(calSelectedISO+"T00:00:00");
+  const selWeekKey = weekStartKey(d);
+  if(selWeekKey !== currentWeekKey){
+    alert("That day isn’t in your current active week. Calendar is preview-only for other weeks.");
+    return;
+  }
+  viewDay = d.getDay();
+  document.querySelector('[data-tab="dashboard"]').click();
+}
+
+/** =========================
+ * Gym Photos
+ * ========================= */
+function nextAngleSuggestion(dateISO){
+  const photos = loadPhotos().filter(p=>p.dateISO===dateISO);
+  const have = new Set(photos.map(p=>p.angle));
+  if(!have.has("front")) return "front";
+  if(!have.has("back")) return "back";
+  if(!have.has("legs")) return "legs";
+  return "front";
+}
+function nudgeGymPhoto(taskId, dateISO){
+  const sel = document.getElementById("photoAngle");
+  if(sel) sel.value = nextAngleSuggestion(dateISO);
+  calSelectedISO = dateISO;
+  setTimeout(()=> alert(`Gym logged for ${dateISO}. Quick win: upload a ${nextAngleSuggestion(dateISO)} photo in “Gym Photos”.`), 50);
+}
+
+function saveGymPhoto(){
+  if(!guardTracking()) return;
+
+  const fileInput = document.getElementById("photoFile");
+  const angleSel = document.getElementById("photoAngle");
+  const file = fileInput.files?.[0];
+  if(!file){ alert("Choose an image file first."); return; }
+
+  const angle = angleSel.value || "front";
+  const dateISO = calSelectedISO || isoDate(now);
+
+  const reader = new FileReader();
+  reader.onload = ()=>{
+    const photos = loadPhotos();
+    photos.unshift({
+      id: "ph_" + Date.now(),
+      dateISO,
+      angle,
+      dataUrl: reader.result,
+      createdAt: Date.now()
+    });
+    savePhotos(photos);
+    fileInput.value = "";
+    angleSel.value = nextAngleSuggestion(dateISO);
+    renderPhotos();
+    renderGymReminder();
+    renderSlideshow();
+    alert(`Saved ${angle} photo for ${dateISO}.`);
+  };
+  reader.readAsDataURL(file);
+}
+function deletePhoto(photoId){
+  if(!guardTracking()) return;
+  const photos = loadPhotos().filter(p=>p.id!==photoId);
+  savePhotos(photos);
+  renderPhotos();
+  renderGymReminder();
+  renderSlideshow();
+}
+function clearAllPhotos(){
+  if(!confirm("Clear ALL gym photos from this device?")) return;
+  localStorage.removeItem(PHOTOS_KEY);
+  renderPhotos();
+  renderGymReminder();
+  renderSlideshow();
+}
+
+function renderPhotos(){
+  const grid = document.getElementById("photoGrid");
+  if(!grid) return;
+  grid.innerHTML = "";
+
+  const photos = loadPhotos()
+    .slice()
+    .sort((a,b)=> (a.dateISO===b.dateISO) ? (a.createdAt-b.createdAt) : (a.dateISO.localeCompare(b.dateISO)));
+
+  if(!photos.length){
+    grid.innerHTML = `<div class="muted">(No photos yet)</div>`;
+    return;
+  }
+
+  photos.slice().reverse().forEach(p=>{
+    const card = document.createElement("div");
+    card.className = "photoCard";
+    card.innerHTML = `
+      <img src="${p.dataUrl}" alt="${p.angle} ${p.dateISO}"/>
+      <div class="photoMeta">
+        <span>${p.dateISO} • ${p.angle.toUpperCase()}</span>
+        <button class="danger" onclick="deletePhoto('${p.id}')">Delete</button>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+/** Slideshow (up to June 1) */
+let slideIdx = 0;
+let slideTimer = null;
+
+function slideshowItems(){
+  const photos = loadPhotos()
+    .filter(p => new Date(p.dateISO+"T00:00:00") <= june1)
+    .sort((a,b)=> (a.dateISO===b.dateISO) ? (a.createdAt-b.createdAt) : (a.dateISO.localeCompare(b.dateISO)));
+  return photos;
+}
+function renderSlideshow(){
+  const stage = document.getElementById("slideStage");
+  const meta = document.getElementById("slideMeta");
+  if(!stage || !meta) return;
+
+  const items = slideshowItems();
+  if(!items.length){
+    stage.innerHTML = `<div class="muted">(No slideshow items yet)</div>`;
+    meta.textContent = "";
+    return;
+  }
+
+  slideIdx = clamp(slideIdx, 0, items.length-1);
+  const it = items[slideIdx];
+  stage.innerHTML = `<img src="${it.dataUrl}" alt="slide"/>`;
+  meta.textContent = `${slideIdx+1}/${items.length} • ${it.dateISO} • ${it.angle.toUpperCase()}`;
+}
+function slideshowPrev(){ slideIdx--; renderSlideshow(); }
+function slideshowNext(){ slideIdx++; renderSlideshow(); }
+function slideshowPlay(){
+  slideshowPause();
+  slideTimer = setInterval(()=>{
+    const items = slideshowItems();
+    if(!items.length) return;
+    slideIdx = (slideIdx + 1) % items.length;
+    renderSlideshow();
+  }, 2500);
+}
+function slideshowPause(){
+  if(slideTimer) clearInterval(slideTimer);
+  slideTimer = null;
+}
+
+/** Gym reminder banner */
+function isPlannedGymDay(dateISO){
+  const blocks = plannedBlocksForDay(dateISO);
+  return blocks.some(b => b.category==="Gym");
+}
+function missingGymAngles(dateISO){
+  const photos = loadPhotos().filter(p=>p.dateISO===dateISO);
+  const have = new Set(photos.map(p=>p.angle));
+  const miss = [];
+  ["front","back","legs"].forEach(a=>{ if(!have.has(a)) miss.push(a); });
+  return miss;
+}
+function renderGymReminder(){
+  const el = document.getElementById("gymPhotoReminder");
+  if(!el) return;
+  const todayISO = isoDate(now);
+
+  if(!isPlannedGymDay(todayISO)){
+    el.textContent = "";
+    return;
+  }
+
+  const miss = missingGymAngles(todayISO);
+  if(miss.length===0){
+    el.innerHTML = `<span class="pill good">Gym photos complete today ✅</span>`;
+    return;
+  }
+
+  if(now.getHours() >= 12){
+    el.innerHTML =
+      `<span class="pill warn">Gym photo reminder:</span> missing <b>${miss.join(", ").toUpperCase()}</b> for ${todayISO}. (Upload in “Gym Photos”.)`;
+  } else {
+    el.textContent = "";
+  }
+}
+
+/** =========================
+ * Header + selects
+ * ========================= */
+function updateHeader(){
+  const locked = trackingLocked();
+  const subtitle = document.getElementById("subtitle");
+  subtitle.textContent = locked
+    ? `Tracking locked until Sun Feb 15, 2026 • Calendar previews Feb 15 → Jun 1`
+    : `Today: ${dayNames[now.getDay()]} • Week 0.5/Transition: Feb 15–Feb 21 • Week 1 rigid from Feb 22 • Preview through Jun 1`;
+
+  document.getElementById("weekRange").textContent = `${ws.toDateString()} → ${we.toDateString()}`;
+  document.getElementById("weeklyTarget").textContent = WEEKLY_TARGET;
+
+  document.getElementById("toggleHideDoneBtn").textContent = `Hide done: ${prefs.hideDone ? "ON" : "OFF"}`;
+  document.getElementById("toggleSortBtn").textContent = `Sort: ${prefs.sortMode === "time" ? "Time" : "Status"}`;
+
+  const theme = localStorage.getItem(THEME_KEY) || "neon";
+  document.documentElement.setAttribute("data-theme", theme);
+  const sel = document.getElementById("themeSelect");
+  if(sel){
+    sel.value = theme;
+    sel.onchange = ()=>{
+      localStorage.setItem(THEME_KEY, sel.value);
+      document.documentElement.setAttribute("data-theme", sel.value);
+      drawProgressChart();
+      renderAll();
+    };
+  }
+
+  const phasePill = document.getElementById("phasePill");
+  const todayISO = isoDate(now);
+  const rigid = isRigidModeForISO(todayISO);
+  phasePill.className = "pill " + (rigid ? "good" : "warn");
+  phasePill.textContent = rigid ? "Rigid (Week 1+)" : "Baseline (Week 0.5/Transition)";
+
+  const scheduleSummary = document.getElementById("scheduleSummary");
+  scheduleSummary.textContent = rigid
+    ? "Rigid: Tue/Thu Neuro class + 90-min review, gym after. Neuro submit Mon 11:59pm. Math submit Tue 11:59pm. Rekinesis Thu anchor + micros. Includes Fri/Sat/Sun refreshers."
+    : "Week 0.5/Transition: recovery mode (no gym). Sun 1:30 Math Discussion kickoff + Rek meeting 7pm. Tue Neuro Quiz 9am. Tue Math HW + Discussion due 11:59pm. Math HW2 on Wed (before Thu class). Includes Fri/Sat refreshers.";
+
+  const tvPill = document.getElementById("tvPill");
+  const isLive = (getViewedISO() === isoDate(now));
+  tvPill.className = "pill " + (isLive ? "good" : "gray");
+  tvPill.textContent = isLive ? "LIVE" : "Preview";
+}
+
+function renderViewDaySelect(){
+  const sel = document.getElementById("viewDaySelect");
+  sel.innerHTML = "";
+  dayNames.forEach((nm,i)=>{
+    const opt = document.createElement("option");
+    opt.value=i; opt.textContent=nm;
+    if(i===viewDay) opt.selected=true;
+    sel.appendChild(opt);
+  });
+  sel.onchange = ()=>{
+    viewDay = parseInt(sel.value,10);
+    renderAll();
+  };
+}
+
+/** Calendar mode init */
+function initCalendarControls(){
+  const modeSel = document.getElementById("calMode");
+  if(modeSel){
+    modeSel.value = calMode;
+    modeSel.onchange = ()=>{ calMode = modeSel.value; renderCalendar(); };
+  }
+}
+
+/** =========================
+ * Main render
+ * ========================= */
+function renderAll(){
+  prefs = loadPrefs();
+  data = loadData();
+  ensureWeekShape(currentWeekKey);
+
+  updateHeader();
+  renderViewDaySelect();
+  renderTvGuide();
+  renderTasks();
+  renderEvents();
+  updateKPIs();
+  renderScheduleTab();
+  renderNotes();
+  drawProgressChart();
+
+  initCalendarControls();
+  renderCalendar();
+
+  renderPhotos();
+  renderSlideshow();
+  renderGymReminder();
+}
+
+/** Boot */
+seedWeek0EventsOnce();
+reschedulePrepBlocks();
+
+setInterval(()=>{ renderAll(); }, 30000);
+setInterval(()=>{ renderTvGuide(); }, 15000);
+window.addEventListener("resize", ()=> drawProgressChart());
+
+renderAll();
+</script>
+</body>
+</html>
